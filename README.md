@@ -1,12 +1,12 @@
 # SATURNMADE
 
-SATURNMADE is Saturn Amarbat’s engineering portfolio. It presents full-stack, mobile, applied AI, and systems projects alongside experience and creative work. The November 2026 release reflects a May 2027 graduation target. [Live portfolio](https://www.saturnmade.tech/)
+SATURNMADE is Saturn Amarbat’s engineering portfolio. It presents full-stack, mobile, applied AI, and systems projects alongside experience and creative work. Saturn owned product direction, visual design, verification decisions, and release approval while directing AI coding agents through implementation and checks. The November 2026 release reflects a May 2027 graduation target. [Live portfolio](https://www.saturnmade.tech/)
 
 ## Project showcase
 
-- **Selected work** leads with StageCraft, a theatrical marketplace prototype with natural-language inventory search, and Trials of Tempo Mobile, an Android port with a playable browser version and a recorded gameplay preview. Featured cards show Saturn’s contributions and link to engineering notes and source.
+- **Selected work** leads with StageCraft, a SparkHacks 2026 theatrical marketplace prototype with natural-language inventory search, and Trials of Tempo, a cross-platform rhythm game extending the team-origin ART151 browser game to Android with Capacitor. Featured cards show Saturn’s contributions and link to engineering notes and source.
 - **Systems foundations** covers a C memory allocator and a C++ campus router.
-- **Web & creative work** includes TETHYN, Digital Letter Website, and ST Detailing. Their recordings play muted inside the thumbnail on supported desktop hover. The **Preview** button opens a larger player by mouse, keyboard, or touch. Project descriptions, posters, and links are available before playback.
+- **Web & creative work** includes TETHYN, Digital Letter Website, and ST Detailing (a self-directed automotive website concept). Their recordings play muted inside the thumbnail on supported desktop hover. The **Preview** button opens a larger player by mouse, keyboard, or touch. Project descriptions, posters, and links are available before playback.
 
 The site also includes an About section, an experience timeline, contact links, and a downloadable public résumé.
 
