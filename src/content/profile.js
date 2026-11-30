@@ -1,21 +1,21 @@
 export const profile = {
   name: "Saturn Amarbat",
-  role: "Software Engineer — Full-Stack, Mobile & Applied AI",
+  role: "Software Engineer — Full-Stack, Product & Applied AI",
   location: "Chicago, IL",
   school: "University of Illinois Chicago",
   degree: "Bachelor of Science in Computer Science",
   graduation: "May 2027",
-  internshipTarget: "Spring 2027",
+  internshipTarget: "upcoming",
   newGradTarget: "May 2027",
   email: "samarb2@uic.edu",
   resumeUrl: "/saturn_amarbat.pdf",
   githubUrl: "https://github.com/saturn-amarbat",
   linkedinUrl: "https://www.linkedin.com/in/saturn-amarbat-tech/",
   summary:
-    "I build full-stack applications, mobile games, and tools that put AI to practical use. My projects include semantic search, multiplayer networking, and systems programming.",
+    "I build full-stack applications, mobile games, and applied AI tools. Across university and personal projects, I’ve led product direction, primary implementation, and AI-assisted engineering workflows.",
   about: [
     "My interest in technology started with old Nokia phones. I used to poke through the menus and settings and pay attention to the icons. I kept doing the same thing with the Game Boy, Nintendo DS, Wii, and eventually computers.",
-    "That curiosity grew into an interest in business, entrepreneurship, product design, and software. Now I study computer science at UIC and build full-stack, mobile, applied AI, and systems projects. I like figuring out how a product works and what makes it easy for someone to use.",
+    "That curiosity grew into building full-stack, mobile, applied AI, and systems software at UIC. I direct AI coding agents across implementation, debugging, and testing while owning product direction, verification, and release decisions.",
   ],
 };
 
