@@ -53,6 +53,7 @@ export function MediaDialog({
 
   function open() {
     onOpen?.();
+    dialog.current.hidden = false;
     dialog.current.showModal();
     if (player.current.readyState > 0) player.current.currentTime = 0;
     const start = autoPlay && allowsAutoPreview();
@@ -79,10 +80,14 @@ export function MediaDialog({
         ref={dialog}
         className="website-preview-dialog"
         aria-labelledby={id + "-preview-title"}
-        onClose={() => player.current.pause()}
+        hidden
+        onClose={() => {
+          player.current.pause();
+          dialog.current.hidden = true;
+        }}
       >
         <div className="website-preview-heading">
-          <h3 id={id + "-preview-title"}>{title}</h3>
+          <strong id={id + "-preview-title"}>{title}</strong>
           <button
             type="button"
             className="text-link preview-toggle"

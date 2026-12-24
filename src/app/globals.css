@@ -155,7 +155,7 @@ h2,
 h3,
 h4 {
   line-height: 1.05;
-  font-weight: 550;
+  font-weight: 700;
   letter-spacing: -0.05em;
   text-wrap: balance;
 }
@@ -192,7 +192,7 @@ h1 em {
   gap: 4px 18px;
 }
 .hero-actions .text-link {
-  font-weight: 550;
+  font-weight: 700;
 }
 .button {
   justify-content: center;
@@ -305,6 +305,9 @@ h2 {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+.media-viewport {
+  overflow: clip;
 }
 .stagecraft-artwork {
   position: absolute;
@@ -632,8 +635,16 @@ details[open] > summary svg {
     gap: 0 20px;
     padding: 8px 3px;
   }
+  :is(.site-header, #projects) :is(a, button, summary) {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  #projects summary {
+    justify-content: space-between;
+  }
   nav {
-    gap: 0 16px;
+    gap: 0 12px;
   }
   .site-header nav {
     justify-content: space-between;
@@ -756,6 +767,11 @@ details[open] > summary svg {
     from {
       opacity: var(--enter-opacity, 0.72);
       transform: var(--enter-transform, translateY(12px));
+    }
+  }
+  @media (max-width: 680px) {
+    :is([data-reveal], [data-hero-assembly]) {
+      --enter-transform: translateY(12px);
     }
   }
   @media (min-width: 681px) {

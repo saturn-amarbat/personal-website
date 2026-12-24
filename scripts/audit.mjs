@@ -71,7 +71,44 @@ try {
       assert.ok(Math.abs(heights[0]-heights[1]) <= 4);
     }
     await checkEdges();
+    if (phase >= 3) {
+      assert.equal(await page.locator("h1").evaluate(el => getComputedStyle(el).fontWeight), "700");
+      const titles = await page.locator("h3").allTextContents();
+      assert.equal(new Set(titles).size, titles.length);
+      for (const heading of await page.locator("h3").all()) {
+        assert.ok(await heading.isVisible() && (await heading.innerText()).trim());
+      }
+      for (const link of await page.locator('a[target="_blank"]').all()) {
+        assert.match(await link.getAttribute("aria-label"), /.+ \(opens in a new tab\)$/);
+        assert.equal(await link.locator("svg").getAttribute("aria-hidden"), "true");
+      }
+      async function checkControls() {
+        if (!mobile) return;
+        const small = await page.locator(":is(header,#projects) :is(a,button,summary):visible").evaluateAll(nodes =>
+          nodes.filter(el => {
+            const {width,height} = el.getBoundingClientRect();
+            return width < 44 || height < 44;
+          }).map(el => [el.innerText,el.getBoundingClientRect().toJSON()]));
+        assert.deepEqual(small, []);
+      }
+      await checkControls();
+      const dialog = page.locator("dialog");
+      await page.getByRole("button", {name:"Enlarge gameplay preview"}).click();
+      await dialog.waitFor({state:"visible"});
+      await checkControls();
+      await checkEdges();
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({state:"hidden"});
+      await page.waitForFunction(() => !document.querySelector("dialog:not([hidden])"));
+      for (const summary of await cards.locator("summary").all()) {
+        await summary.click();
+        await checkEdges();
+      }
+      await checkControls();
+    }
+    await page.waitForLoadState("networkidle");
     assert.deepEqual(errors, []);
+    console.log("Passed", width, height);
     await page.close();
   }
 } finally {

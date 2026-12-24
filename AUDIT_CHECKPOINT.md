@@ -2,7 +2,7 @@
 
 - [x] M1 Curation, portrait and first row
 - [x] M2 Engineering copy and project order
-- [ ] M3 Responsive layout and accessibility
+- [x] M3 Responsive layout and accessibility
 
 Playwright runs against the production build at 1280×937, 390×844 and 375×667. The two phones use DPR 2.
 
@@ -15,7 +15,6 @@ Initial build exited 1 on a missing shared gameplay dialog, now restored. Two in
 
 Changed files
 
-- AUDIT_CHECKPOINT.md
 - AUDIT_CHECKPOINT.md
 - DEVELOPMENT.md
 - README.md
@@ -56,3 +55,19 @@ Changed files
 - src/app/opengraph-image.js
 - src/content/profile.js
 - src/content/projects.js
+
+## M3
+
+Both desktop cards measured 788.95px. No console or network errors, mobile overflow, undersized controls, hidden or duplicate headings, or missing new-tab labels were detected. npm run lint and npm run check:privacy each exited 0.
+
+- npm run build — exit 0
+- node scripts/audit.mjs 3 — exit 0
+
+Changed files
+
+- AUDIT_CHECKPOINT.md
+- docs/architecture.md
+- scripts/audit.mjs
+- src/app/_components/external-link.js
+- src/app/_components/media-dialog.js
+- src/app/globals.css
