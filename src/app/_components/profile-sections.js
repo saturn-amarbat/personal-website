@@ -4,14 +4,18 @@ import { experience, profile } from "@/content/profile";
 import { ExternalLink } from "./external-link";
 
 export function Hero() {
+  const [role, focus] = profile.role.split(" — ");
   return (
     <section id="home" className="hero" aria-labelledby="hero-title">
-      <div className="introduction">
+      <div className="introduction tile">
+        <p className="eyebrow">Engineering portfolio</p>
         <h1 id="hero-title">
           {profile.name.split(" ")[0]}{" "}
           <em>{profile.name.split(" ").slice(1).join(" ")}</em>
         </h1>
-        <p className="positioning">{profile.role}</p>
+        <p className="positioning">
+          {role}{focus && <span> — {focus}</span>}
+        </p>
         <p className="hero-summary">{profile.stack}</p>
         <div className="hero-actions">
           <a href={profile.resumeUrl} className="button primary" download>
@@ -23,7 +27,7 @@ export function Hero() {
         </div>
         <p className="hero-foot">{profile.availability}</p>
       </div>
-      <div className="profile-tile">
+      <div className="profile-tile tile">
         <div className="portrait">
           <Image
             src="/media/saturn.webp"
@@ -51,7 +55,7 @@ export function Hero() {
 export function About() {
   return (
     <section id="about" className="section" aria-labelledby="about-title">
-      <h2 id="about-title"><span>03</span> — ABOUT</h2>
+      <h2 id="about-title"><span>03</span> — About</h2>
       <div className="about-copy">
         {profile.about.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
@@ -94,7 +98,7 @@ export function Experience() {
       className="section"
       aria-labelledby="experience-title"
     >
-      <h2 id="experience-title"><span>04</span> — EXPERIENCE</h2>
+      <h2 id="experience-title"><span>04</span> — Experience</h2>
       <ul className="experience-list">
         <RoleEntry {...currentRole} />
       </ul>
@@ -109,7 +113,7 @@ export function Contact() {
       className="section contact"
       aria-labelledby="contact-title"
     >
-      <h2 id="contact-title"><span>05</span> — CONTACT</h2>
+      <h2 id="contact-title"><span>05</span> — Get in touch</h2>
       <div className="contact-actions">
         <a className="contact-email" href={`mailto:${profile.email}`}>
           {profile.email}

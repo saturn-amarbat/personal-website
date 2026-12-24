@@ -18,8 +18,10 @@ export default function Home() {
         <Hero />
         <EngineeringProjects />
         <WebBuilds />
-        <About />
-        <Experience />
+        <div className="background-grid">
+          <About />
+          <Experience />
+        </div>
         <Contact />
       </main>
     </div>

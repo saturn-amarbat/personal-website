@@ -7,8 +7,8 @@ export default function manifest() {
     description: `Full-stack, mobile, and applied AI engineering. UIC CS, expected ${profile.graduation}.`,
     start_url: "/",
     display: "standalone",
-    background_color: "#101111",
-    theme_color: "#101111",
+    background_color: "#0e0f11",
+    theme_color: "#0e0f11",
     lang: "en",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };

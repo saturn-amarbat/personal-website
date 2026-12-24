@@ -1,3 +1,4 @@
+import { ProjectIllustration } from "./project-illustration";
 import { ProjectPreview } from "./project-preview";
 import { ChevronDown } from "lucide-react";
 import { projects } from "@/content/projects";
@@ -46,8 +47,10 @@ function EngineeringProject({ project, featured }) {
         <h3 id={project.id}>{project.title}</h3>
         {featured && <p className="project-context">{project.context}</p>}
       </div>
-      {project.preview && (
+      {project.preview ? (
         <ProjectPreview id={project.id} title={project.title} preview={project.preview} />
+      ) : (
+        <ProjectIllustration id={project.id} />
       )}
       <div className="project-body">
         <p className="project-summary">{project.summary}</p>
@@ -83,7 +86,7 @@ export function EngineeringProjects() {
   return (
     <section id="projects" className="section" aria-labelledby="projects-title">
       <div className="section-heading">
-        <h2 id="projects-title"><span>01</span> — PROJECTS</h2>
+        <h2 id="projects-title"><span>01</span> — Selected Work</h2>
         <ExternalLink href={profile.githubUrl}>All repositories</ExternalLink>
       </div>
       <div className="work-grid">
@@ -102,7 +105,7 @@ export function EngineeringProjects() {
 export function WebBuilds() {
   return (
     <section id="web-builds" className="section" aria-labelledby="web-title">
-      <h2 id="web-title"><span>02</span> — WEB &amp; INTERACTIVE BUILDS</h2>
+      <h2 id="web-title"><span>02</span> — Web &amp; Interactive Builds</h2>
       <div className="web-grid">
         {projects.web.map((project) => {
           const poster = "/media/" + project.id + ".webp";

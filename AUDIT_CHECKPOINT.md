@@ -212,3 +212,35 @@ Changed files
 - src/app/globals.css
 - src/app/layout.js
 - src/app/page.js
+
+## M8 Dark bento restoration
+
+- [x] Restore the 738d39d grid, SATURNMADE brand and three SVG illustrations. Keep the Plex and Newsreader fonts, current posters, inline video controls and progress indicator.
+- [x] Limit Web & Interactive Builds to Digital Letter Website and ST Detailing. Remove the third entry and its files. Check the complete page and links for the excluded brand.
+- [x] Check CSS-only card lift, key travel and shadow compression with normal and reduced motion. Keep the ivory and slate resting palette and a single copper interaction token.
+- [x] Verify the Castward contribution and StageCraft demo and GitHub links.
+
+The desktop row measured 882.20px on both sides. All three viewport runs found 13px minimum text, no broken images, no undersized controls and zero Axe contrast violations. The conservative minimum text contrast was 5.85 to 1. Neither phone had right-edge overflow.
+
+- npm run lint && npm run build — exit 0
+- node scripts/audit.mjs — exit 0 at 1280×937, 390×844 and 375×667
+- Playwright screenshot capture — exit 0 for bento3d-1280.png and bento3d-390.png
+
+Changed files
+
+- AUDIT_CHECKPOINT.md
+- README.md
+- docs/architecture.md
+- public/media/tethyn-preview.mp4
+- public/media/tethyn.webp
+- scripts/audit.mjs
+- src/app/_components/profile-sections.js
+- src/app/_components/project-illustration.js
+- src/app/_components/project-sections.js
+- src/app/_components/site-chrome.js
+- src/app/globals.css
+- src/app/icon.svg
+- src/app/manifest.js
+- src/app/opengraph-image.js
+- src/app/page.js
+- src/content/projects.js

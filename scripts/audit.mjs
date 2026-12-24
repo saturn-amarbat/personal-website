@@ -61,8 +61,8 @@ try {
                 style.fontOpticalSizing !== "auto")) issues.push("Hero type");
           }
           if (rest && el.matches("h2,h2 span")) {
-            const accent = el.closest("section").matches(":nth-child(even)") ? "rgb(81, 105, 35)" : "rgb(190, 215, 131)";
-            if (style.color !== accent) issues.push([el.textContent,style.color]);
+            const color = el.matches("h2") ? "rgb(244, 241, 235)" : "rgb(154, 150, 142)";
+            if (style.color !== color) issues.push([el.textContent,style.color]);
           }
         }
         return {minimum,issues};
@@ -76,33 +76,45 @@ try {
     for (const name of ["IBM Plex Mono","IBM Plex Sans","Newsreader"]) {
       assert.ok(loaded.some(f => f.includes(name) && !f.includes("Fallback")), name);
     }
-    assert.deepEqual(await page.locator("main > section").evaluateAll(nodes =>
-      nodes.map(el => getComputedStyle(el).backgroundColor)),
-      Array(3).fill(["rgb(0, 0, 0)", "rgb(255, 255, 255)"]).flat());
-    assert.equal(await page.locator("nav svg, a[href='#top'], .site-footer").count(), 0);
+    assert.equal(await page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(14, 15, 17)");
+    assert.ok(await page.locator(".wordmark .saturn-mark").isVisible());
     assert.deepEqual(await page.locator("main h2").allTextContents(), [
-      "01 — PROJECTS","02 — WEB & INTERACTIVE BUILDS","03 — ABOUT","04 — EXPERIENCE","05 — CONTACT"
+      "01 — Selected Work","02 — Web & Interactive Builds","03 — About","04 — Experience","05 — Get in touch"
     ]);
-    assert.deepEqual(await page.locator("a, button, summary").evaluateAll(nodes =>
-      nodes.filter(el => getComputedStyle(el).backgroundColor === "rgb(190, 215, 131)").map(el => el.className)),
-      ["button primary"]);
+    const slabs = page.locator(".hero .tile, .project, .background-grid section, .contact");
+    assert.equal(await slabs.count(), 12);
+    assert.ok(await slabs.evaluateAll(nodes => nodes.every(el => {
+      const style = getComputedStyle(el);
+      const radius = parseFloat(style.borderRadius);
+      return radius >= 18 && radius <= 22 && style.borderWidth === "1px" &&
+        style.backgroundImage.includes("rgb(25, 27, 30)") && style.backgroundImage.includes("rgb(19, 20, 23)") &&
+        style.boxShadow.includes("0px 4px 0px") && style.boxShadow.includes("0px 14px 32px");
+    })));
+    assert.equal(await page.locator(".secondary-project svg.media-content:visible").count(), 3);
+    assert.ok(await page.locator(".secondary-project svg.media-content *").evaluateAll(nodes =>
+      nodes.every(el => ["stroke","fill"].every(key => {
+        const value = getComputedStyle(el)[key];
+        if (!value.startsWith("rgb")) return true;
+        const channels = value.match(/[0-9]+/g).map(Number);
+        return Math.max(...channels) - Math.min(...channels) <= 14;
+      }))));
+    assert.doesNotMatch(await page.content(), /tethyn/i);
+    assert.equal(await page.locator('[href*="tethyn" i]').count(), 0);
     const matte = page.locator(".stagecraft img, .jipuk img");
     assert.deepEqual(await matte.evaluateAll(images => images.map(img => getComputedStyle(img).filter)),
       Array(2).fill("brightness(0.92) contrast(1.02)"));
     const copy = await page.locator("body").innerText();
     assert.doesNotMatch(await page.content(), /stub|KFC|Nokia|earlier roles|event usher|warehouse operations/i);
     const web = page.locator("#projects + #web-builds");
-    assert.ok(await page.getByRole("heading", {name:"01 — PROJECTS", exact:true}).isVisible());
-    assert.ok(await web.getByRole("heading", {name:"02 — WEB & INTERACTIVE BUILDS", exact:true}).isVisible());
-    assert.deepEqual(await web.locator("article h3").allTextContents(), ["Digital Letter Website","ST Detailing","TETHYN"]);
-    assert.doesNotMatch(await page.locator("#projects").innerHTML(), /tethyn/i);
+    assert.ok(await page.getByRole("heading", {name:"01 — Selected Work", exact:true}).isVisible());
+    assert.ok(await web.getByRole("heading", {name:"02 — Web & Interactive Builds", exact:true}).isVisible());
+    assert.deepEqual(await web.locator("article h3").allTextContents(), ["Digital Letter Website","ST Detailing"]);
     assert.deepEqual(await web.locator("a").evaluateAll(links => links.map(link => link.href)), [
       "https://jipuk.pages.dev/", "https://github.com/saturn-amarbat/Digital-Letter-Website",
       "https://stchicagolanddetailing.com/", "https://github.com/saturn-amarbat/St-detailing-website",
-      "https://tethynmusic.com/",
     ]);
     assert.ok(await web.evaluate(el => el.getBoundingClientRect().top >= el.previousElementSibling.getBoundingClientRect().bottom - 0.01));
-    assert.equal(await page.locator("article .media-viewport > .media-content:visible").count(), 5);
+    assert.equal(await page.locator("article .media-viewport > .media-content:visible").count(), 7);
     const source = await page.evaluate(async () => {
       const img = new Image();
       img.src = "/media/saturn.webp";
@@ -115,10 +127,12 @@ try {
     const projectLinks = page.locator("article a");
     assert.ok(await projectLinks.evaluateAll(links => links.every(a =>
       a.target === "_blank" && a.relList.contains("noopener") && a.relList.contains("noreferrer"))));
-    const demo = cards.first().getByRole("link", {name: /Open website/});
+    const demo = cards.first().getByRole("link", {name: /Live demo/});
     assert.ok(await demo.isVisible());
     assert.equal(await demo.getAttribute("href"), "https://spark-hacks-26-project-stage-craft.vercel.app/");
-    assert.match(await cards.nth(2).locator(".contribution").innerText(), /led a four-person team.*about 80% of the core JavaScript.*three rounds of user studies/);
+    assert.ok(await cards.first().getByRole("link",{name:/GitHub/}).isVisible());
+    assert.equal(await cards.nth(2).locator(".contribution").innerText(),
+      "I led a four-person team, wrote about 80% of the core JavaScript, and ran three rounds of user studies.");
     if (phase >= 2) {
       assert.doesNotMatch(copy, /Nokia|Game Boy|Nintendo DS|\bWii\b|product direction|AI-assisted engineering workflows|ART151|future goal|in test mode/i);
       for (const line of ["Software Engineer","TypeScript, Next.js, Python, Java, C++","BS CS May 2027 · Seeking 2027 New-Grad SWE Roles"]) {
@@ -165,7 +179,7 @@ try {
       }
       async function checkControls() {
         await checkTypography();
-        const small = await page.locator(":is(header,#projects,#web-builds) :is(a,button,summary):visible").evaluateAll(nodes =>
+        const small = await page.locator(":is(a,button,summary):visible").evaluateAll(nodes =>
           nodes.filter(el => {
             const {width,height} = el.getBoundingClientRect();
             return width < 44 || height < 44;
@@ -177,10 +191,10 @@ try {
       await page.evaluate(() => scrollTo({top:0,behavior:"instant"}));
       await page.waitForTimeout(300);
       const frames = page.locator(".preview-frame");
-      assert.equal(await frames.count(), 5);
+      assert.equal(await frames.count(), 4);
       assert.deepEqual(await frames.locator("img").evaluateAll(imgs => imgs.map(i => i.getAttribute("src"))), [
         "/media/stagecraft-home.webp", "/media/tempo-menu.webp", "/media/jipuk.webp",
-        "/media/st-detailing.webp", "/media/tethyn.webp",
+        "/media/st-detailing.webp",
       ]);
       for (const [i,frame] of (await frames.all()).entries()) {
         await page.mouse.move(0,0);
@@ -258,7 +272,7 @@ try {
       return report.violations.flatMap(rule => rule.nodes.map(node => [node.target, node.failureSummary]));
     });
     assert.deepEqual(contrast, []);
-    // Composite translucent navigation text against the section currently beneath it.
+    // Use the brightest end of the card and key gradients when axe cannot sample them.
     const minimum = await page.evaluate(() => {
       function luminance(rgb) {
         const channels = rgb.map(n => n / 255).map(v =>
@@ -274,7 +288,10 @@ try {
         while (surface.parentElement && getComputedStyle(surface).backgroundColor === "rgba(0, 0, 0, 0)") {
           surface = surface.parentElement;
         }
-        const bg = channels(getComputedStyle(surface).backgroundColor);
+        let bg = channels(getComputedStyle(surface).backgroundColor);
+        if (el.matches(".primary")) bg = [220,216,208];
+        else if (el.matches(".clip-toggle span, .text-link:not(.secondary-link)")) bg = [40,42,45];
+        else if (el.closest(".project,.hero,.background-grid,.contact")) bg = [25,27,30];
         const fg = channels(getComputedStyle(el).color);
         const alpha = fg[3] ?? 1;
         const composite = bg.map((v,i) => v*(1-alpha) + fg[i]*alpha);
@@ -293,7 +310,31 @@ try {
         await page.waitForFunction(img => getComputedStyle(img).filter === "brightness(1) contrast(1)", await image.elementHandle());
       }
     }
+    async function checkDepth(reduced) {
+      const transformY = el => new DOMMatrix(getComputedStyle(el).transform).m42;
+      for (const control of [page.locator(".primary"), demo, first.locator("summary"), first.locator(".clip-toggle")]) {
+        const key = await control.evaluateHandle(el => el.querySelector("span") || el);
+        const slab = control.locator("xpath=ancestor::*[self::article or contains(@class,'introduction')][1]");
+        await page.mouse.move(0,0);
+        await control.evaluate(el => el.scrollIntoView({block:"center",behavior:"instant"}));
+        await control.hover();
+        await page.waitForTimeout(320);
+        assert.equal(await slab.evaluate(transformY), reduced ? 0 : -2);
+        assert.equal(await key.evaluate(transformY), reduced ? 0 : -1);
+        assert.match(await key.evaluate(el => getComputedStyle(el).boxShadow), /0px 3px 0px/);
+        await page.mouse.down();
+        await page.waitForTimeout(100);
+        assert.equal(await key.evaluate(transformY), reduced ? 0 : 2);
+        assert.equal(await slab.evaluate(transformY), reduced ? 0 : -2);
+        assert.match(await key.evaluate(el => getComputedStyle(el).boxShadow), /0px 1px 0px/);
+        await page.mouse.move(0,0);
+        await page.mouse.up();
+        await key.dispose();
+      }
+    }
+    if (!mobile) await checkDepth(false);
     await page.emulateMedia({reducedMotion:"reduce"});
+    if (!mobile) await checkDepth(true);
     await page.mouse.move(0,0);
     for (const link of await page.locator("nav a").all()) {
       const href = await link.getAttribute("href");
@@ -318,10 +359,10 @@ try {
       assert.equal(state.height,"2px");
       assert.equal(state.outline,"none");
       assert.ok(Math.abs(state.progress-state.expected) < 0.001);
-      assert.equal(state.text,state.heading);
-      assert.equal(state.color,state.heading);
-      const inactive = state.text === "rgb(81, 105, 35)" ? "rgba(0, 0, 0, 0.6)" : "rgba(255, 255, 255, 0.6)";
-      assert.ok(state.inactive.every(color => color === inactive));
+      assert.equal(state.text,"rgb(212, 155, 114)");
+      assert.equal(state.color,state.text);
+      assert.equal(state.heading,"rgb(244, 241, 235)");
+      assert.ok(state.inactive.every(color => color === "rgb(196, 192, 184)"));
       await checkEdges();
     }
     await first.locator(".media-viewport").hover();

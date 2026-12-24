@@ -5,7 +5,7 @@ SATURNMADE is Saturn Amarbat’s engineering portfolio. It presents full-stack, 
 ## Project showcase
 
 - **Selected work** leads with StageCraft, a theatrical marketplace prototype with natural-language inventory search, and Trials of Tempo Mobile, an Android port with a playable browser version and a recorded gameplay preview. Featured cards show Saturn’s contributions and link to engineering notes and source.
-- **Web & Interactive Builds** shows Digital Letter Website, ST Detailing and TETHYN. Project destinations open in new tabs. Hover a thumbnail or tap it to watch a silent preview.
+- **Web & Interactive Builds** shows Digital Letter Website and ST Detailing. Project destinations open in new tabs. Hover a thumbnail or tap it to watch a silent preview.
 
 The site also includes an About section, an experience timeline, contact links, and a downloadable public résumé.
 
