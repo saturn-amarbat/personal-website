@@ -5,18 +5,15 @@ export const profile = {
   school: "University of Illinois Chicago",
   degree: "Bachelor of Science in Computer Science",
   graduation: "May 2027",
-  internshipTarget: "Spring 2027",
-  newGradTarget: "May 2027",
+  availability: "BS CS May 2027 · Seeking 2027 New-Grad SWE Roles",
+  stack: "TypeScript, Next.js, Python, Java, C++",
+  about: [
+    "I build search tools, multiplayer games, and mobile apps. My projects explore how software handles constraints like conflicting rental requests in PostgreSQL and audio delays on Android devices.",
+  ],
   email: "samarb2@uic.edu",
   resumeUrl: "/saturn_amarbat.pdf",
   githubUrl: "https://github.com/saturn-amarbat",
   linkedinUrl: "https://www.linkedin.com/in/saturn-amarbat-tech/",
-  summary:
-    "I build full-stack applications, mobile games, and tools that put AI to practical use. My projects include semantic search, multiplayer networking, and systems programming.",
-  about: [
-    "My interest in technology started with old Nokia phones. I used to poke through the menus and settings and pay attention to the icons. I kept doing the same thing with the Game Boy, Nintendo DS, Wii, and eventually computers.",
-    "That curiosity grew into an interest in business, entrepreneurship, product design, and software. Now I study computer science at UIC and build full-stack, mobile, applied AI, and systems projects. I like figuring out how a product works and what makes it easy for someone to use.",
-  ],
 };
 
 export const experience = [

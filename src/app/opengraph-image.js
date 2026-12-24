@@ -52,8 +52,7 @@ export default function Image() {
       >
         <span>saturnmade.tech</span>
         <span>
-          {profile.internshipTarget} internships / {profile.newGradTarget}{" "}
-          new-grad roles
+          {profile.availability}
         </span>
       </div>
     </div>,

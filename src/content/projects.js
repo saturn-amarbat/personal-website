@@ -22,9 +22,9 @@ export const projects = {
     {
       id: "trials-of-tempo-mobile",
       title: "Trials of Tempo Mobile",
-      contribution: "I extended the ART151 game to Android with Capacitor, built the audio calibration settings, and integrated AdMob in test mode.",
+      contribution: "I ported the game to Android and built audio latency calibration.",
       category: "Mobile / Game engineering",
-      context: "ART151 rhythm runner · Android port",
+      context: "Android port · Touch controls",
       preview: {
         src: "/media/tempo-run.mp4",
         poster: "/media/tempo-run.webp",
@@ -32,7 +32,7 @@ export const projects = {
         height: 432,
       },
       summary:
-        "A rhythm runner with touch controls on Android.",
+        "A rhythm runner where players dodge obstacles as the tempo rises.",
       stack: ["Capacitor v6", "JavaScript", "p5.js", "Android"],
       repoUrl:
         "https://github.com/saturn-amarbat/Trials-Of-Tempo-The-Game-Mobile-version",
@@ -40,9 +40,34 @@ export const projects = {
         href: "https://saturn-amarbat.github.io/Trials-Of-Tempo-The-Game/",
         label: "Play game in browser",
       },
+      decisions: [
+        "Capacitor keeps the original p5.js loop, while calibration lets players tune timing for their device.",
+      ],
       notes: [
-        "The JavaScript and p5.js game loop runs inside a Capacitor Android shell.",
-        "Latency calibration adjusts for device timing differences. The Android build uses a Capacitor plugin to run AdMob in test mode.",
+        "Players can adjust timing to account for device latency.",
+        "The Android build uses a Capacitor plugin for AdMob test ads.",
+      ],
+    },
+    {
+      id: "castward",
+      title: "Castward",
+      contribution: "I added the run timer and the controls for starting a run and saving session notes.",
+      category: "Mobile web / Product design",
+      context: "Browser-based running planner prototype",
+      summary:
+        "A running planner that compares start times, shows weather over the full run, and suggests what to wear.",
+      stack: ["Vanilla JS", "HTML5", "CSS3", "Open-Meteo API", "NWS API", "Playwright"],
+      repoUrl: "https://github.com/jignacio1299/castward",
+      publicLink: {
+        href: "https://jignacio1299.github.io/castward/",
+        label: "Try Castward",
+      },
+      decisions: [
+        "NWS takes over when Open-Meteo fails, but lacks precipitation amounts, so the app marks readiness as partial.",
+      ],
+      notes: [
+        "If neither weather service returns a forecast, the app marks it unavailable.",
+        "Browser storage saves clothing plans and post-run notes.",
       ],
     },
     {
@@ -55,6 +80,9 @@ export const projects = {
         "Multiplayer checkers with a JavaFX client and a TCP server that validates moves and manages matches.",
       stack: ["Java 17", "JavaFX", "TCP sockets", "SQLite", "JUnit 5"],
       repoUrl: "https://github.com/saturn-amarbat/online-checkers",
+      decisions: [
+        "The TCP server validates moves centrally, so clients wait for the server before a move counts.",
+      ],
       notes: [
         "The server owns the game state and enforces forced jumps, multi-jump sequences, and kinging.",
         "SQLite stores player records. JUnit tests cover game rules.",
@@ -70,28 +98,12 @@ export const projects = {
         "A stock momentum scanner that detects bull flags in one-minute market data and sends alerts to Discord.",
       stack: ["Python", "Alpaca API", "Discord webhooks", "SQLite", "cron"],
       repoUrl: "https://github.com/saturn-amarbat/trade-ops",
+      decisions: [
+        "Scheduled scans use one-minute bars, trading tick-level detail for a simpler batch process.",
+      ],
       notes: [
         "Alpaca supplies one-minute market bars for momentum screening and bull-flag detection.",
         "Discord webhooks deliver alerts, SQLite stores the trade journal, and cron schedules the process.",
-      ],
-    },
-    {
-      id: "castward",
-      title: "Castward",
-      contribution: "I added the run timer and the controls for starting a run and saving session notes.",
-      category: "Mobile web / Product design",
-      context: "Browser-based running planner prototype",
-      summary:
-        "A running planner that compares start times, shows weather over the full run, and suggests what to wear.",
-      stack: ["HTML", "CSS", "JavaScript", "NWS API", "localStorage"],
-      repoUrl: "https://github.com/jignacio1299/castward",
-      publicLink: {
-        href: "https://jignacio1299.github.io/castward/",
-        label: "Try the sample-weather prototype",
-      },
-      notes: [
-        "The prototype starts with embedded sample forecasts and can request a live hourly forecast for Chicago from the National Weather Service.",
-        "Browser storage saves clothing plans and post-run notes.",
       ],
     },
   ],

@@ -2,7 +2,7 @@ import "./globals.css";
 import { profile } from "@/content/profile";
 
 const title = `${profile.name} | ${profile.role}`;
-const description = `${profile.name} studies computer science at ${profile.school} (expected ${profile.graduation}). Open to ${profile.internshipTarget} SWE internships and ${profile.newGradTarget} new-grad roles.`;
+const description = [profile.name, profile.role, profile.availability].join(" · ");
 const siteUrl = "https://www.saturnmade.tech";
 
 export const metadata = {

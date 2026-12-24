@@ -1,7 +1,7 @@
 # Portfolio audit
 
 - [x] M1 Curation, portrait and first row
-- [ ] M2 Engineering copy and project order
+- [x] M2 Engineering copy and project order
 - [ ] M3 Responsive layout and accessibility
 
 Playwright runs against the production build at 1280×937, 390×844 and 375×667. The two phones use DPR 2.
@@ -35,5 +35,24 @@ Changed files
 - src/app/_components/website-preview.js
 - src/app/globals.css
 - src/app/page.js
+- src/content/profile.js
+- src/content/projects.js
+
+## M2
+
+The first order check included the hidden player title (exit 1). Project headings now verify the first three cards explicitly. Verified hero copy, stacks, contributions and decisions at all widths.
+
+- npm run build — exit 0
+- node scripts/audit.mjs 2 — exit 0
+
+Changed files
+
+- AUDIT_CHECKPOINT.md
+- scripts/audit.mjs
+- src/app/_components/profile-sections.js
+- src/app/_components/project-sections.js
+- src/app/globals.css
+- src/app/layout.js
+- src/app/opengraph-image.js
 - src/content/profile.js
 - src/content/projects.js

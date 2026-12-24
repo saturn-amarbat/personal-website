@@ -55,19 +55,13 @@ function EngineeringProject({ project, featured }) {
       {project.preview && <GameplayPreview preview={project.preview} />}
       <div className="project-body">
         <p className="project-summary">{project.summary}</p>
-        {featured && (
-          <>
-            <p className="contribution">{project.contribution}</p>
-            {technologies}
-          </>
-        )}
-        {project.decisions && (
-          <ul className="engineering-notes decisions">
-            {project.decisions.map((decision) => (
-              <li key={decision}>{decision}</li>
-            ))}
-          </ul>
-        )}
+        <p className="contribution">{project.contribution}</p>
+        {technologies}
+        <ul className="engineering-notes decisions">
+          {project.decisions.map((decision) => (
+            <li key={decision}>{decision}</li>
+          ))}
+        </ul>
         <div className="project-links">
           <ProjectLinks project={project} />
         </div>
@@ -77,13 +71,6 @@ function EngineeringProject({ project, featured }) {
             <ChevronDown size={16} aria-hidden="true" />
           </summary>
           <div className="notes-body">
-            {!featured && (
-              <>
-                <p className="project-context">{project.context}</p>
-                {technologies}
-                <p className="contribution">{project.contribution}</p>
-              </>
-            )}
             <ul className="engineering-notes">
               {project.notes.map((note) => (
                 <li key={note}>{note}</li>

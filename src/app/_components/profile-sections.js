@@ -16,7 +16,7 @@ export function Hero() {
           <em>{profile.name.split(" ").slice(1).join(" ")}</em>
         </h1>
         <p className="positioning">{profile.role}</p>
-        <p className="hero-summary">{profile.summary}</p>
+        <p className="hero-summary">{profile.stack}</p>
         <div className="hero-actions">
           <a href={profile.resumeUrl} className="button primary" download>
             Download Résumé <Download size={16} aria-hidden="true" />
@@ -25,10 +25,7 @@ export function Hero() {
             View projects <ArrowDown size={16} aria-hidden="true" />
           </a>
         </div>
-        <p className="hero-foot">
-          Open to {profile.internshipTarget} SWE internships and{" "}
-          {profile.newGradTarget} new-grad software engineering roles.
-        </p>
+        <p className="hero-foot">{profile.availability}</p>
       </div>
       <div className="profile-tile tile" data-hero-assembly>
         <div className="portrait">

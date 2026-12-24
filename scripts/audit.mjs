@@ -39,6 +39,23 @@ try {
     const copy = await page.locator("main").textContent();
     assert.doesNotMatch(copy, /tethyn|electronic music alias|stub|KFC|earlier roles|event usher|warehouse operations|digital letter|ST detailing|SparkHacks 2026 team prototype/i);
     assert.match(await cards.first().textContent(), /atomic reservation/i);
+    if (phase >= 2) {
+      assert.doesNotMatch(copy, /Nokia|Game Boy|Nintendo DS|\bWii\b|product direction|AI-assisted engineering workflows|ART151|future goal|in test mode/i);
+      for (const line of ["Software Engineer","TypeScript, Next.js, Python, Java, C++","BS CS May 2027 · Seeking 2027 New-Grad SWE Roles"]) {
+        const item = page.locator("#home").getByText(line);
+        const box = await item.boundingBox();
+        assert.ok(await item.isVisible() && box.y >= 0 && box.y + box.height <= 800, line);
+      }
+      assert.ok((await page.locator("#about").innerText()).split(/\s+/).length <= 60);
+      assert.deepEqual((await cards.locator(".project-name h3").allTextContents()).slice(0,3),["StageCraft","Trials of Tempo Mobile","Castward"]);
+      assert.doesNotMatch(await cards.nth(2).textContent(), /react/i);
+      assert.deepEqual(await cards.nth(2).locator(".tags li").allTextContents(), ["Vanilla JS","HTML5","CSS3","Open-Meteo API","NWS API","Playwright"]);
+      for (const card of await cards.all()) {
+        for (const selector of [".tags li",".contribution",".decisions li"]) {
+          assert.ok(await card.locator(selector).first().isVisible(), selector);
+        }
+      }
+    }
     const checkEdges = async () => {
       if (!mobile || phase < 3) return;
       assert.deepEqual(await page.evaluate(() =>
