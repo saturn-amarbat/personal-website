@@ -34,23 +34,6 @@ npm run check:production
 3. Check both custom aliases in Vercel. Verify the apex redirects to HTTPS www, the homepage is indexable, and the résumé download matches the approved hash with `X-Robots-Tag: noindex`. Smoke-test the changed content, mobile layout, links and recordings. Vercel can add a separate noindex header on its unique deployment URLs. [Vercel response headers](https://vercel.com/docs/headers/response-headers#x-robots-tag)
 4. If a critical check fails, recover to the exact verified predecessor. Verify the recovery candidate is READY in the correct project and serves the approved résumé, then confirm both aliases and repeat the public privacy and SEO checks. See [release safeguards](docs/release-safeguards.md#recovery) for known recovery builds and fallback criteria.
 
-## Update project content and recordings
+## Project content
 
-Update the relevant entry in [projects.js](src/content/projects.js). Keep the project ID stable so existing links still work. Use the summary for what the project does and the contribution and engineering notes for what Saturn built. Preserve working source and live links.
-
-TETHYN (`tethyn`), Digital Letter Website (`jipuk`), and ST Detailing (`st-detailing`) already use the shared website preview. To replace an approved recording, update its files in [public/media](public/media) and its `artwork` and `websitePreview` descriptors if the paths or dimensions change. The current files follow the `<project-id>-preview.mp4` and `<project-id>.webp` pattern.
-
-- Capture a representative interaction on the real site in a clean browser session. Review the full clip and poster for private information and incidental browser UI. Keep the original capture outside the repository.
-- Trim to a short clip. Export a muted H.264 MP4 with the audio track removed, a browser-compatible pixel format, and fast-start metadata. Use a representative WebP poster. Roughly 768 px wide is a starting point for video. Check readability, aspect ratio, and file size before committing.
-- Set `artwork.src`, `artwork.alt`, `artwork.width`, and `artwork.height` for the poster. Set `websitePreview.src`, `websitePreview.poster`, `websitePreview.width`, and `websitePreview.height` for the player. Use `/media/` URLs and record the actual dimensions of each file.
-- Confirm the poster and links work before playback. Mouse hover plays the muted clip inside the existing thumbnail without moving adjacent content. Check that inline playback pauses on pointer exit, offscreen, and when the tab is hidden. Confirm that the **Preview** button opens the larger player with touch and keyboard, Escape closes it, and focus returns to the trigger.
-- Check that video requests wait for interaction. Reduced motion and supported Data Saver or reduced-data settings keep playback manual. Verify **Play recording** works in the dialog under those settings.
-
-With FFmpeg installed locally, adjust the input, trim, and output names for your recording. [FFmpeg MP4 format options](https://ffmpeg.org/ffmpeg-formats.html#mov_002fmp4_002f3gp)
-
-```sh
-ffmpeg -ss 2 -i /path/to/recording.mov -t 8 -vf scale=768:-2 -c:v libx264 -pix_fmt yuv420p -crf 24 -an -map_metadata -1 -movflags +faststart public/media/jipuk-preview.mp4
-ffmpeg -ss 1 -i public/media/jipuk-preview.mp4 -frames:v 1 -c:v libwebp -quality 80 public/media/jipuk.webp
-```
-
-See [architecture](docs/architecture.md#layout-and-media) for component behavior.
+Edit the five résumé projects in [projects.js](src/content/projects.js). The Android gameplay clip and poster live in public/media.

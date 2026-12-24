@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowDown, ArrowUpRight, ChevronDown, Download, MapPin } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Download, MapPin } from "lucide-react";
 import { experience, profile } from "@/content/profile";
 import { ExternalLink } from "./external-link";
 
@@ -35,9 +35,9 @@ export function Hero() {
           <Image
             src="/media/saturn.webp"
             alt="Saturn Amarbat"
-            width={640}
-            height={640}
-            sizes="(max-width: 680px) 100vw, 42vw"
+            width={2048}
+            height={2048}
+            sizes="(max-width: 680px) 1024px, 1080px"
             preload
           />
         </div>
@@ -97,7 +97,7 @@ function RoleEntry({ role, organization, dates, responsibilities }) {
 }
 
 export function Experience() {
-  const [currentRole, ...earlierRoles] = experience;
+  const [currentRole] = experience;
   return (
     <section
       id="experience"
@@ -111,16 +111,6 @@ export function Experience() {
       <ul className="experience-list">
         <RoleEntry {...currentRole} />
       </ul>
-      <details className="earlier-roles">
-        <summary>
-          Earlier roles <ChevronDown size={16} aria-hidden="true" />
-        </summary>
-        <ul>
-          {earlierRoles.map((entry) => (
-            <RoleEntry key={entry.role} {...entry} />
-          ))}
-        </ul>
-      </details>
     </section>
   );
 }

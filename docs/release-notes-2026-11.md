@@ -5,7 +5,6 @@ The redesigned SATURNMADE portfolio is live. It highlights Saturn Amarbat’s co
 ## What shipped
 
 - The responsive Bento layout leads with StageCraft and Trials of Tempo Mobile. The UX refinement simplified the hero, footer, project controls, and disclosures and brought typography and spacing into alignment.
-- The web and creative section now includes recordings of Digital Letter Website’s public greeting, ST Detailing’s pricing interaction, and TETHYN’s updated intro and homepage. On desktop, hover playback stays inside each thumbnail. The **Preview** button opens the larger player by keyboard or touch.
 - Project descriptions, contributions, posters, and links are available without playing media. Trials of Tempo also includes a separate browser gameplay recording.
 
 ## Verified production release

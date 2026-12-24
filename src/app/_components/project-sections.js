@@ -1,10 +1,8 @@
-import Image from "next/image";
 import { GameplayPreview } from "./gameplay-preview";
 import { ChevronDown } from "lucide-react";
 import { projects } from "@/content/projects";
 import { profile } from "@/content/profile";
 import { ExternalLink } from "./external-link";
-import { WebsitePreview } from "./website-preview";
 
 function ProjectLinks({ project }) {
   return (
@@ -63,6 +61,13 @@ function EngineeringProject({ project, featured }) {
             {technologies}
           </>
         )}
+        {project.decisions && (
+          <ul className="engineering-notes decisions">
+            {project.decisions.map((decision) => (
+              <li key={decision}>{decision}</li>
+            ))}
+          </ul>
+        )}
         <div className="project-links">
           <ProjectLinks project={project} />
         </div>
@@ -91,44 +96,6 @@ function EngineeringProject({ project, featured }) {
   );
 }
 
-function CompactProject({ project }) {
-  if (project.websitePreview) {
-    return (
-      <WebsitePreview
-        id={project.id}
-        title={project.title}
-        artwork={project.artwork}
-        preview={project.websitePreview}
-        links={<ProjectLinks project={project} />}
-      >
-        <p>{project.summary}</p>
-      </WebsitePreview>
-    );
-  }
-  return (
-    <article aria-labelledby={project.id}>
-      {project.stack && <p className="eyebrow">{project.stack.join(" / ")}</p>}
-      {project.artwork && (
-        <div className="project-thumbnail media-viewport">
-          <Image
-            className="media-content"
-            src={project.artwork.src}
-            alt={project.artwork.alt}
-            width={project.artwork.width}
-            height={project.artwork.height}
-            unoptimized
-          />
-        </div>
-      )}
-      <h3 id={project.id}>{project.title}</h3>
-      <p>{project.summary}</p>
-      <div className="project-links">
-        <ProjectLinks project={project} />
-      </div>
-    </article>
-  );
-}
-
 export function EngineeringProjects() {
   return (
     <section id="projects" className="section" aria-labelledby="projects-title">
@@ -143,41 +110,6 @@ export function EngineeringProjects() {
             project={project}
             featured={index < 2}
           />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export function SystemsWork() {
-  return (
-    <section className="systems" aria-labelledby="systems-title" data-reveal>
-      <h2 id="systems-title" className="section-heading">
-        Systems foundations
-      </h2>
-      <div className="systems-grid">
-        {projects.systems.map((project) => (
-          <CompactProject key={project.id} project={project} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export function WebAndCreativeWork() {
-  return (
-    <section
-      id="client-work"
-      data-reveal
-      className="section"
-      aria-labelledby="client-title"
-    >
-      <h2 id="client-title" className="section-heading">
-        Web &amp; creative work
-      </h2>
-      <div className="client-grid">
-        {projects.webAndCreative.map((project) => (
-          <CompactProject key={project.id} project={project} />
         ))}
       </div>
     </section>

@@ -3,23 +3,20 @@ export const projects = {
     {
       id: "stagecraft",
       title: "StageCraft",
-      contribution: "I fixed how the chat assistant tracks earlier search results so it can add those items to the cart.",
+      contribution: "I built Next.js API routes for listings and search and fixed how the assistant adds earlier search results to the cart.",
       category: "Full-stack / Applied AI",
-      context: "SparkHacks 2026 prototype",
-      summary:
-        "A theatrical marketplace for finding costumes, props, and equipment through natural-language search.",
-      stack: [
-        "Next.js",
-        "TypeScript",
-        "Supabase pgvector",
-        "OpenAI embeddings",
+      context: "Theatrical rentals · SparkHacks 2026",
+      summary: "A marketplace where theater crews can describe a scene to find costumes, props, and equipment.",
+      stack: ["Next.js", "TypeScript", "PostgreSQL", "pgvector"],
+      decisions: [
+        "Hybrid search combines PostgreSQL full-text matches with pgvector similarity so exact names and scene descriptions both work.",
+        "An atomic reservation flow locks cart items and records rentals in one transaction to prevent partial checkouts.",
       ],
       repoUrl:
         "https://github.com/saturn-amarbat/SparkHacks-26-Project-Stage-Craft-Web-App",
       notes: [
-        "Next.js API routes connect the marketplace to Supabase Postgres and authentication.",
-        "OpenAI embeddings turn search queries into vectors, and pgvector retrieves related inventory.",
-        "The chat assistant can search inventory and add items to a cart. The casting board is a stub.",
+        "If embeddings time out, search falls back to text matches.",
+        "Checkout recalculates totals from catalog prices before clearing the cart.",
       ],
     },
     {
@@ -96,85 +93,6 @@ export const projects = {
         "The prototype starts with embedded sample forecasts and can request a live hourly forecast for Chicago from the National Weather Service.",
         "Browser storage saves clothing plans and post-run notes.",
       ],
-    },
-  ],
-  systems: [
-    {
-      id: "custom-memory-allocator",
-      title: "Custom Memory Allocator",
-      summary:
-        "A C implementation of malloc and free using a fixed 1 MB heap, best-fit allocation, and coalescing of adjacent free blocks.",
-      stack: ["C", "Valgrind"],
-      repoUrl:
-        "https://github.com/saturn-amarbat/Personal_Project_Memory_Allocator",
-    },
-    {
-      id: "uic-campus-router",
-      title: "UIC Campus Router",
-      summary:
-        "A campus navigation tool that builds a walking graph from OpenStreetMap data and finds shortest paths for a web map and command-line interface.",
-      stack: ["C++", "Dijkstra’s algorithm"],
-      repoUrl: "https://github.com/saturn-amarbat/uic-campus-map-router",
-    },
-  ],
-  webAndCreative: [
-    {
-      id: "tethyn",
-      title: "TETHYN — Music & Creative Direction",
-      summary:
-        "A personal creative project built around my electronic music alias, exploring visual identity, immersive web design, animation, and interactive audio.",
-      artwork: {
-        src: "/media/tethyn.webp",
-        alt: "The TETHYN homepage with its silver wordmark and blue booking button.",
-        width: 480,
-        height: 270,
-      },
-      websitePreview: {
-        src: "/media/tethyn-preview.mp4",
-        poster: "/media/tethyn.webp",
-        width: 768,
-        height: 432,
-      },
-      publicLink: { href: "https://tethynmusic.com/", label: "Visit website" },
-    },
-    {
-      id: "jipuk",
-      title: "Digital Letter Website",
-      artwork: {
-        src: "/media/jipuk.webp",
-        alt: "A black envelope with a wax seal below the title A Little Letter.",
-        width: 480,
-        height: 270,
-      },
-      websitePreview: {
-        src: "/media/jipuk-preview.mp4",
-        poster: "/media/jipuk.webp",
-        width: 768,
-        height: 432,
-      },
-      summary:
-        "An interactive digital letter exploring CSS animations, typography, and visual storytelling.",
-      repoUrl: "https://github.com/saturn-amarbat/Digital-Letter-Website",
-      publicLink: { href: "https://jipuk.pages.dev/", label: "Visit website" },
-    },
-    {
-      id: "st-detailing",
-      title: "ST Detailing",
-      artwork: {
-        src: "/media/st-detailing.webp",
-        alt: "Three detailing packages with prices and included services.",
-        width: 480,
-        height: 270,
-      },
-      websitePreview: {
-        src: "/media/st-detailing-preview.mp4",
-        poster: "/media/st-detailing.webp",
-        width: 768,
-        height: 432,
-      },
-      publicLink: { href: "https://stchicagolanddetailing.com/", label: "Visit website" },
-      summary: "A website for a Chicagoland mobile auto detailing business.",
-      repoUrl: "https://github.com/saturn-amarbat/St-detailing-website",
     },
   ],
 };

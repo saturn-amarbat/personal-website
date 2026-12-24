@@ -260,8 +260,14 @@ h2 {
 .section-heading {
   margin-bottom: 18px;
 }
-.work-grid {
-  align-items: start;
+.decisions {
+  margin-block: 14px;
+}
+.stagecraft .project-name {
+  flex: 1 0 auto;
+}
+.stagecraft .project-body {
+  flex: none;
 }
 .project {
   grid-column: span 4;
@@ -429,8 +435,7 @@ details[open] > summary svg {
   transform: rotate(180deg);
   color: var(--accent);
 }
-.notes-body,
-.earlier-roles > ul {
+.notes-body {
   background: rgb(128 128 128 / 7%);
   border-inline-start: 2px solid var(--line);
   padding: 12px 14px;
@@ -473,7 +478,6 @@ details[open] > summary svg {
 .secondary-project .tags {
   margin-top: 8px;
 }
-.project-index,
 .background-grid {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -481,59 +485,9 @@ details[open] > summary svg {
   margin-top: 38px;
   align-items: start;
 }
-.project-index {
-  padding: 24px clamp(20px, 2.4vw, 36px) 12px;
-  background: var(--surface);
-  border-radius: var(--radius);
-}
-.project-index h2 {
-  font-size: clamp(24px, 2.3vw, 32px);
-}
-.project-index section,
 .background-grid section {
   margin: 0;
   min-width: 0;
-}
-.project-index article {
-  padding: 12px 0 6px;
-  border-top: 1px solid var(--line);
-}
-.project-index article h3 {
-  font-size: 21px;
-  margin: 4px 0;
-}
-.project-thumbnail {
-  float: right;
-  width: clamp(96px, 35%, 160px);
-  height: auto;
-  margin: 4px 0 6px 14px;
-  border-radius: 6px;
-}
-.media-viewport {
-  overflow: clip;
-  background: var(--canvas);
-}
-.stagecraft-artwork {
-  background: transparent;
-}
-.project-thumbnail img {
-  width: 100%;
-  height: auto;
-}
-.website-project .project-thumbnail {
-  position: relative;
-}
-.project-thumbnail video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  opacity: 0;
-  pointer-events: none;
-}
-.website-project[data-preview-active] .project-thumbnail video {
-  opacity: 1;
 }
 .preview-toggle {
   cursor: pointer;
@@ -571,10 +525,6 @@ details[open] > summary svg {
   aspect-ratio: 16 / 9;
   background: var(--canvas);
   border-radius: 6px;
-}
-.project-index article > p:not(.eyebrow) {
-  font-size: 15px;
-  color: var(--secondary);
 }
 .background-grid {
   border-top: 1px solid var(--line);
@@ -620,22 +570,6 @@ details[open] > summary svg {
   font-size: 13px;
   margin-top: 4px;
 }
-.earlier-roles {
-  margin-top: 16px;
-}
-.earlier-roles .experience-entry {
-  padding: 10px 0;
-}
-.earlier-roles .experience-entry:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-.earlier-roles .experience-entry:last-child {
-  padding-bottom: 0;
-}
-.earlier-roles h3 {
-  font-size: 17px;
-}
 .contact {
   align-items: flex-end;
   padding: clamp(24px, 3.4vw, 50px);
@@ -667,9 +601,6 @@ details[open] > summary svg {
   }
 }
 @media (max-width: 960px) {
-  .project-thumbnail ~ p {
-    clear: right;
-  }
   .site-shell {
     width: min(100% - 40px, 1200px);
   }
@@ -710,7 +641,6 @@ details[open] > summary svg {
   }
   .hero,
   .work-grid,
-  .project-index,
   .background-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -739,20 +669,14 @@ details[open] > summary svg {
     padding: 6px 16px;
   }
   .section,
-  .project-index,
   .background-grid {
     margin-top: 32px;
-  }
-  .project-index {
-    padding: 18px 16px 8px;
-    gap: 18px;
   }
   .background-grid {
     gap: 24px;
     padding-top: 22px;
   }
-  .background-grid section,
-  .project-index section {
+  .background-grid section {
     margin: 0;
   }
   .secondary-project {

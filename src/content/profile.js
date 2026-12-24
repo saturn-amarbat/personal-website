@@ -30,19 +30,4 @@ export const experience = [
       "Supported research-material logistics and maintenance tracking, and helped organize shared workspaces and storage areas.",
     ],
   },
-  {
-    role: "Event Usher",
-    organization: "UIC Venues and Events",
-    dates: "November 2023 – May 2025",
-  },
-  {
-    role: "Warehouse Operations Assistant",
-    organization: "Gan Cables",
-    dates: "December 2021 – April 2022",
-  },
-  {
-    role: "Delivery Driver",
-    organization: "KFC",
-    dates: "September 2020 – March 2021",
-  },
 ];
