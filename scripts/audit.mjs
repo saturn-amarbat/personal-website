@@ -58,6 +58,10 @@ try {
     assert.deepEqual(source,[2048,2048]);
     assert.doesNotMatch(copy, /tethyn|electronic music alias|stub|KFC|earlier roles|event usher|warehouse operations|SparkHacks 2026 team prototype/i);
     assert.match(await cards.first().textContent(), /atomic reservation/i);
+    const demo = cards.first().getByRole("link", {name: /Live demo/});
+    assert.ok(await demo.isVisible());
+    assert.equal(await demo.getAttribute("href"), "https://spark-hacks-26-project-stage-craft.vercel.app/");
+    assert.match(await cards.nth(2).locator(".contribution").innerText(), /led Castward.*about 80%.*three rounds of user studies/);
     if (phase >= 2) {
       assert.doesNotMatch(copy, /Nokia|Game Boy|Nintendo DS|\bWii\b|product direction|AI-assisted engineering workflows|ART151|future goal|in test mode/i);
       for (const line of ["Software Engineer","TypeScript, Next.js, Python, Java, C++","BS CS May 2027 · Seeking 2027 New-Grad SWE Roles"]) {

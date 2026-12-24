@@ -12,6 +12,10 @@ export const projects = {
         "Hybrid search combines PostgreSQL full-text matches with pgvector similarity so exact names and scene descriptions both work.",
         "An atomic reservation flow locks cart items and records rentals in one transaction to prevent partial checkouts.",
       ],
+      publicLink: {
+        href: "https://spark-hacks-26-project-stage-craft.vercel.app/",
+        label: "Live demo",
+      },
       repoUrl:
         "https://github.com/saturn-amarbat/SparkHacks-26-Project-Stage-Craft-Web-App",
       notes: [
@@ -51,7 +55,7 @@ export const projects = {
     {
       id: "castward",
       title: "Castward",
-      contribution: "I added the run timer and the controls for starting a run and saving session notes.",
+      contribution: "I led Castward and built about 80% of the app. I used feedback from three rounds of user studies to refine run scheduling and post-run reflections.",
       category: "Mobile web / Product design",
       context: "Browser-based running planner prototype",
       summary:

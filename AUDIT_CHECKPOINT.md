@@ -110,3 +110,14 @@ Changed files
 - src/app/globals.css
 - src/app/page.js
 - src/content/projects.js
+
+## Card copy follow-up
+
+- [x] Add the StageCraft live demo and show Castward leadership, approximate implementation share and three study rounds using the owner's description.
+- The demo returned HTTP 200. npm run build and node scripts/audit.mjs each exited 0 across the same three viewports.
+
+Changed files
+
+- AUDIT_CHECKPOINT.md
+- scripts/audit.mjs
+- src/content/projects.js
