@@ -1,3 +1,6 @@
+import Image from "next/image";
+import { MediaDialog } from "./media-dialog";
+import { ProjectIllustration } from "./project-illustration";
 import { GameplayPreview } from "./gameplay-preview";
 import { ChevronDown } from "lucide-react";
 import { projects } from "@/content/projects";
@@ -43,16 +46,15 @@ function EngineeringProject({ project, featured }) {
       aria-labelledby={project.id}
     >
       <div className="project-name">
-        {project.id === "stagecraft" && (
-          <div className="stagecraft-artwork media-viewport" aria-hidden="true">
-            <div className="media-content" />
-          </div>
-        )}
         <p className="eyebrow">{project.category}</p>
         <h3 id={project.id}>{project.title}</h3>
         {featured && <p className="project-context">{project.context}</p>}
       </div>
-      {project.preview && <GameplayPreview preview={project.preview} />}
+      {project.preview ? (
+        <GameplayPreview preview={project.preview} />
+      ) : (
+        <ProjectIllustration id={project.id} />
+      )}
       <div className="project-body">
         <p className="project-summary">{project.summary}</p>
         <p className="contribution">{project.contribution}</p>
@@ -87,7 +89,7 @@ export function EngineeringProjects() {
   return (
     <section id="projects" className="section" aria-labelledby="projects-title">
       <div className="section-heading" data-reveal>
-        <h2 id="projects-title">Selected work</h2>
+        <h2 id="projects-title"><span aria-hidden="true">01</span>Selected Work</h2>
         <ExternalLink href={profile.githubUrl}>All repositories</ExternalLink>
       </div>
       <div className="work-grid">
@@ -98,6 +100,40 @@ export function EngineeringProjects() {
             featured={index < 2}
           />
         ))}
+      </div>
+    </section>
+  );
+}
+
+export function WebBuilds() {
+  return (
+    <section id="web-builds" className="section" aria-labelledby="web-title">
+      <div className="section-heading" data-reveal>
+        <h2 id="web-title"><span aria-hidden="true">02</span>Web &amp; Interactive Builds</h2>
+      </div>
+      <div className="web-grid">
+        {projects.web.map((project) => {
+          const poster = "/media/" + project.id + ".webp";
+          return (
+            <article className="project tile" key={project.id} aria-labelledby={project.id} data-reveal="block">
+              <div className="media-viewport">
+                <Image className="media-content" src={poster} width={480} height={270}
+                  alt={project.id === "jipuk" ? "Black envelope with a dark wax seal" : "Detailing packages and pricing"}
+                  unoptimized />
+              </div>
+              <div className="project-body">
+                <h3 id={project.id}>{project.title}</h3>
+                <p className="project-summary">{project.summary}</p>
+                <div className="project-links">
+                  <ProjectLinks project={project} />
+                  <MediaDialog id={project.id} title={project.title + " recording"}
+                    label={"Preview " + project.title} autoPlay
+                    preview={{src: "/media/" + project.id + "-preview.mp4", poster, width: 768, height: 432}} />
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

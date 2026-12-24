@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { Pause, Play } from "lucide-react";
 import { MediaDialog } from "./media-dialog";
 
@@ -101,9 +102,9 @@ export function GameplayPreview({ preview }) {
           preview={preview}
           onOpen={() => videoRef.current.pause()}
         />
+        <Image src="/media/tempo.webp" width={512} height={132} alt="Four colorful character designs" unoptimized />
         <span id="tempo-caption-copy">
-          Browser gameplay · Dodge obstacles and collect points as the tempo
-          rises.
+          Browser gameplay · Original p5.js game loop
         </span>
       </figcaption>
     </figure>

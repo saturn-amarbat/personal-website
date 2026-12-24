@@ -71,3 +71,42 @@ Changed files
 - src/app/_components/external-link.js
 - src/app/_components/media-dialog.js
 - src/app/globals.css
+
+## M4 Project illustrations and web builds
+
+- [x] Keep five engineering cards and add a separate Web & Interactive Builds section.
+- [x] Restore the Tempo character strip and retain gameplay media from main. Restore both site posters and recordings from a6d1692. Use the local StageCraft marketplace capture and original diagrams for Castward, Checkers2088 and Trade Ops.
+- [x] Verify the dark palette, media frames, desktop sheen, motion preferences and responsive layout.
+
+The first expanded test exited 1 on the desktop About link and controls reduced by the perspective transform. Minimum sizes and vertical translation fixed both issues.
+
+- git diff main --stat — exit 0
+- git restore of the three Tempo assets and four web assets — exit 0
+- npm run lint — exit 0
+- npm run build — exit 0
+- node scripts/audit.mjs — exit 0 at 1280×937, 390×844 and 375×667
+- git diff --cached --check — exit 0
+
+The featured cards both measured 891.84px. All visible images decoded, both website recordings played and all four web destinations returned HTTP 200. No console or network errors were recorded. The portrait source remained 2048×2048. Axe found no text contrast violations and the conservative text color check reached a minimum of 6.61 to 1. Mobile right edges stayed within the viewport. Visible navigation and project controls met the 44px minimum in both dimensions.
+
+Changed files
+
+- AUDIT_CHECKPOINT.md
+- DEVELOPMENT.md
+- README.md
+- docs/architecture.md
+- package-lock.json
+- package.json
+- public/media/jipuk-preview.mp4
+- public/media/jipuk.webp
+- public/media/st-detailing-preview.mp4
+- public/media/st-detailing.webp
+- public/media/stagecraft.png
+- scripts/audit.mjs
+- src/app/_components/gameplay-preview.js
+- src/app/_components/project-illustration.js
+- src/app/_components/project-sections.js
+- src/app/_components/scroll-reveals.js
+- src/app/globals.css
+- src/app/page.js
+- src/content/projects.js

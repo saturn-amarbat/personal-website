@@ -107,4 +107,20 @@ export const projects = {
       ],
     },
   ],
+  web: [
+    {
+      id: "jipuk",
+      title: "Digital Letter Website",
+      summary: "An interactive letter that opens with an animated envelope and reveals a personal message.",
+      publicLink: { href: "https://jipuk.pages.dev/", label: "Open letter" },
+      repoUrl: "https://github.com/saturn-amarbat/Digital-Letter-Website",
+    },
+    {
+      id: "st-detailing",
+      title: "ST Detailing",
+      summary: "A local detailing website where drivers can compare service packages and pricing.",
+      publicLink: { href: "https://stchicagolanddetailing.com/", label: "Visit website" },
+      repoUrl: "https://github.com/saturn-amarbat/St-detailing-website",
+    },
+  ],
 };

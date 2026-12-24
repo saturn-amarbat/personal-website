@@ -2,9 +2,9 @@
 
 ## Next.js and content
 
-The Next.js 16 App Router serves a single portfolio page. [`src/app/page.js`](../src/app/page.js) composes the site chrome, hero, selected work, about, experience, and contact. Navigation uses in-page anchors. The page and its section components render on the server by default. Client components handle media controls and scroll reveals.
+The Next.js 16 App Router serves a single portfolio page. [`src/app/page.js`](../src/app/page.js) composes the site chrome, hero, selected work, web builds, about, experience, and contact. Navigation uses in-page anchors. The page and its section components render on the server by default. Client components handle media controls and scroll reveals.
 
-- [`src/content/projects.js`](../src/content/projects.js) holds project titles, summaries, contributions, engineering notes, links, and media descriptors. [Project sections](../src/app/_components/project-sections.js) render five projects with the stack, contribution, and design decisions visible. The first two selected entries receive featured cards.
+- [`src/content/projects.js`](../src/content/projects.js) holds project titles, summaries, contributions, engineering notes, links, and media descriptors. [Project sections](../src/app/_components/project-sections.js) render five projects with the stack, contribution, and design decisions visible. The first two selected entries receive featured cards. A separate web section presents the two standalone sites.
 - [`src/content/profile.js`](../src/content/profile.js) holds the profile, education, experience, contact links, and public résumé path. [Profile sections](../src/app/_components/profile-sections.js) render that content. [Site chrome](../src/app/_components/site-chrome.js) provides the wordmark, primary navigation, and footer.
 - [`src/app/layout.js`](../src/app/layout.js) sets document metadata and the canonical URL. App Router metadata files provide robots.txt, sitemap, icon, manifest, and social images. [`next.config.mjs`](../next.config.mjs) sets response headers, including noindex for the public résumé.
 
@@ -12,7 +12,7 @@ The Next.js 16 App Router serves a single portfolio page. [`src/app/page.js`](..
 
 [`src/app/globals.css`](../src/app/globals.css) imports Tailwind CSS and defines the site’s tokens, responsive grids, typography, focus styles, and motion rules. Fixed-aspect media containers reserve thumbnail space. The portrait uses Next.js Image, and project posters and recordings live in [`public/media`](../public/media).
 
-- [MediaDialog](../src/app/_components/media-dialog.js) uses native `<dialog>` and video controls for the larger player. The dialog stays hidden until opened. Closing it or hiding the tab pauses playback.
+- [MediaDialog](../src/app/_components/media-dialog.js) uses native `<dialog>` and video controls for the larger player. Each dialog stays hidden until opened. Website previews play on request and respect reduced motion and data preferences. Closing it or hiding the tab pauses playback.
 - [GameplayPreview](../src/app/_components/gameplay-preview.js) provides the Trials of Tempo poster, caption, play/pause controls, and an **Enlarge** dialog. It retains native inline controls without JavaScript. With reduced motion, inline playback does not loop.
 
 ## Accessibility

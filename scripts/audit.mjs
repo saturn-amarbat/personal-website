@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { fork } from "node:child_process";
+import axe from "axe-core";
 import { chromium } from "playwright";
 
 const phase = Number(process.argv[2] || 3);
-const base = "http://127.0.0.1:31879";
-const server = fork("node_modules/next/dist/bin/next", ["start", "-H", "127.0.0.1", "-p", "31879"]);
+const base = "http://127.0.0.1:31881";
+const server = fork("node_modules/next/dist/bin/next", ["start", "-H", "127.0.0.1", "-p", "31881"]);
 let browser;
 try {
   browser = await chromium.launch();
@@ -36,8 +37,26 @@ try {
     assert.equal(portrait[3], "cover");
     const cards = page.locator("#projects article");
     assert.equal(await cards.count(), 5);
-    const copy = await page.locator("main").textContent();
-    assert.doesNotMatch(copy, /tethyn|electronic music alias|stub|KFC|earlier roles|event usher|warehouse operations|digital letter|ST detailing|SparkHacks 2026 team prototype/i);
+    const copy = await page.locator("body").innerText();
+    assert.doesNotMatch(await page.content(), /tethyn|stub|KFC|Nokia|earlier roles|event usher|warehouse operations/i);
+    const web = page.locator("#projects + #web-builds");
+    assert.ok(await page.getByRole("heading", {name:"Selected Work", exact:true}).isVisible());
+    assert.ok(await web.getByRole("heading", {name:"Web & Interactive Builds", exact:true}).isVisible());
+    assert.deepEqual(await web.locator("article h3").allTextContents(), ["Digital Letter Website","ST Detailing"]);
+    assert.deepEqual(await web.locator("a").evaluateAll(links => links.map(link => link.href)), [
+      "https://jipuk.pages.dev/", "https://github.com/saturn-amarbat/Digital-Letter-Website",
+      "https://stchicagolanddetailing.com/", "https://github.com/saturn-amarbat/St-detailing-website",
+    ]);
+    assert.ok(await web.evaluate(el => el.getBoundingClientRect().top > el.previousElementSibling.getBoundingClientRect().bottom));
+    assert.equal(await page.locator("article .media-viewport > .media-content:visible").count(), 7);
+    const source = await page.evaluate(async () => {
+      const img = new Image();
+      img.src = "/media/saturn.webp";
+      await img.decode();
+      return [img.naturalWidth,img.naturalHeight];
+    });
+    assert.deepEqual(source,[2048,2048]);
+    assert.doesNotMatch(copy, /tethyn|electronic music alias|stub|KFC|earlier roles|event usher|warehouse operations|SparkHacks 2026 team prototype/i);
     assert.match(await cards.first().textContent(), /atomic reservation/i);
     if (phase >= 2) {
       assert.doesNotMatch(copy, /Nokia|Game Boy|Nintendo DS|\bWii\b|product direction|AI-assisted engineering workflows|ART151|future goal|in test mode/i);
@@ -58,6 +77,7 @@ try {
     }
     const checkEdges = async () => {
       if (!mobile || phase < 3) return;
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(await page.evaluate(() =>
         [...document.querySelectorAll("body *")].filter(el => el.getBoundingClientRect().right > innerWidth)
           .map(el => el.outerHTML.slice(0,80))), []);
@@ -83,8 +103,7 @@ try {
         assert.equal(await link.locator("svg").getAttribute("aria-hidden"), "true");
       }
       async function checkControls() {
-        if (!mobile) return;
-        const small = await page.locator(":is(header,#projects) :is(a,button,summary):visible").evaluateAll(nodes =>
+        const small = await page.locator(":is(header,#projects,#web-builds) :is(a,button,summary):visible").evaluateAll(nodes =>
           nodes.filter(el => {
             const {width,height} = el.getBoundingClientRect();
             return width < 44 || height < 44;
@@ -92,7 +111,7 @@ try {
         assert.deepEqual(small, []);
       }
       await checkControls();
-      const dialog = page.locator("dialog");
+      const dialog = cards.locator("dialog");
       await page.getByRole("button", {name:"Enlarge gameplay preview"}).click();
       await dialog.waitFor({state:"visible"});
       await checkControls();
@@ -100,12 +119,76 @@ try {
       await page.keyboard.press("Escape");
       await dialog.waitFor({state:"hidden"});
       await page.waitForFunction(() => !document.querySelector("dialog:not([hidden])"));
+      for (const article of await web.locator("article").all()) {
+        await article.getByRole("button", {name:/Preview/}).click();
+        const player = article.locator("dialog video");
+        await player.waitFor({state:"visible"});
+        await player.evaluate(video => video.play());
+        await page.waitForFunction(() => document.querySelector("dialog[open] video")?.currentTime > 0);
+        await checkControls();
+        await checkEdges();
+        await article.getByRole("button", {name:"Close"}).click();
+        await article.locator("dialog[hidden]").waitFor({state:"attached"});
+      }
       for (const summary of await cards.locator("summary").all()) {
         await summary.click();
         await checkEdges();
       }
       await checkControls();
     }
+    for (const img of await page.locator("img:visible").all()) {
+      assert.ok(await img.evaluate(async el => {
+        await el.decode();
+        return el.complete && el.naturalWidth > 0;
+      }));
+    }
+    await page.addScriptTag({content: axe.source});
+    const contrast = await page.evaluate(async () => {
+      const report = await window.axe.run({runOnly:["color-contrast"]});
+      return report.violations.flatMap(rule => rule.nodes.map(node => [node.target, node.failureSummary]));
+    });
+    assert.deepEqual(contrast, []);
+    // Axe cannot resolve gradients. Bound the brightest dot, notes and sheen
+    // composites with a lighter slate, and test every rendered text color.
+    const minimum = await page.evaluate(() => {
+      function luminance(rgb) {
+        const channels = rgb.map(n => n / 255).map(v =>
+          v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return channels[0]*0.2126 + channels[1]*0.7152 + channels[2]*0.0722;
+      }
+      const rgb = value => value.match(/[0-9]+/g).slice(0,3).map(Number);
+      const ratios = [...document.querySelectorAll(".site-shell *")].filter(el =>
+        el.getClientRects().length && [...el.childNodes].some(node =>
+          node.nodeType === Node.TEXT_NODE && node.textContent.trim())
+      ).map(el => {
+        const style = getComputedStyle(el);
+        const bg = el.matches(".primary,.skip-link") ? rgb(style.backgroundColor) : [43,51,58];
+        const a = luminance(rgb(style.color)) + 0.05;
+        const b = luminance(bg) + 0.05;
+        return Math.max(a,b) / Math.min(a,b);
+      });
+      return Math.min(...ratios);
+    });
+    console.log("Minimum bounded contrast", minimum);
+    assert.ok(Number.isFinite(minimum) && minimum >= 4.5);
+    const first = cards.first();
+    if (!mobile) {
+      const frame = first.locator(".media-viewport");
+      await frame.hover();
+      await page.waitForTimeout(500);
+      const scale = await frame.locator("img").evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
+      assert.ok(Math.abs(scale - 1.02) < 0.001);
+    }
+    await first.hover();
+    const sheen = () => first.evaluate(el => !!el.style.getPropertyValue("--mx") && !!el.style.getPropertyValue("--my"));
+    assert.equal(await sheen(), !mobile);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.waitForFunction(() => !document.querySelector(".project").style.getPropertyValue("--mx"));
+    await first.locator(".media-viewport").hover();
+    assert.equal(await first.locator(".media-content").evaluate(el => getComputedStyle(el).transform), "none");
+    assert.equal(await sheen(), false);
+    assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.playState === "running").length), 0);
+    await checkEdges();
     await page.waitForLoadState("networkidle");
     assert.deepEqual(errors, []);
     console.log("Passed", width, height);

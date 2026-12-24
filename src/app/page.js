@@ -4,7 +4,7 @@ import {
   Experience,
   Hero,
 } from "./_components/profile-sections";
-import { EngineeringProjects } from "./_components/project-sections";
+import { EngineeringProjects, WebBuilds } from "./_components/project-sections";
 import { SiteFooter, SiteHeader } from "./_components/site-chrome";
 import { ScrollReveals } from "./_components/scroll-reveals";
 
@@ -18,6 +18,7 @@ export default function Home() {
       <main id="main">
         <Hero />
         <EngineeringProjects />
+        <WebBuilds />
         <div className="background-grid">
           <About />
           <Experience />
