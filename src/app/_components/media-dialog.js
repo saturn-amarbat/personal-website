@@ -17,9 +17,7 @@ export function MediaDialog({
   title,
   preview,
   label,
-  links,
   onOpen,
-  autoPlay = false,
 }) {
   const dialog = useRef(null);
   const player = useRef(null);
@@ -56,25 +54,23 @@ export function MediaDialog({
     dialog.current.hidden = false;
     dialog.current.showModal();
     if (player.current.readyState > 0) player.current.currentTime = 0;
-    const start = autoPlay && allowsAutoPreview();
+    const start = allowsAutoPreview();
     playButton.current.hidden = start;
     if (start) play();
   }
 
-  const Icon = autoPlay ? Play : Maximize2;
   return (
     <>
       <button
         ref={trigger}
-        className="text-link preview-toggle"
+        className="text-link preview-toggle enlarge"
         type="button"
         hidden
         onClick={open}
         aria-haspopup="dialog"
         aria-label={label}
       >
-        <Icon size={14} aria-hidden="true" />
-        {autoPlay ? "Preview" : "Enlarge"}
+        <Maximize2 size={17} aria-hidden="true" />
       </button>
       <dialog
         ref={dialog}
@@ -102,8 +98,8 @@ export function MediaDialog({
           muted
           playsInline
           preload="none"
-          width={preview.width}
-          height={preview.height}
+          width={1280}
+          height={720}
           poster={preview.poster}
           aria-label={title}
           onError={() => {
@@ -123,7 +119,6 @@ export function MediaDialog({
           >
             <Play size={14} aria-hidden="true" /> Play recording
           </button>
-          {links}
         </div>
       </dialog>
     </>

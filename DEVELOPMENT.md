@@ -36,6 +36,6 @@ npm run check:production
 
 ## Project content
 
-Edit the five résumé projects in [projects.js](src/content/projects.js). The Android gameplay clip and poster live in public/media.
+Edit the five résumé projects in [projects.js](src/content/projects.js). The StageCraft and Trials of Tempo previews use explicit media paths in the project data. Store silent MP4 recordings and 1600 × 900 WebP posters in public/media.
 
 The web entries use matching poster and recording names in public/media. Each recording uses the project ID followed by -preview.mp4. Run npm run build followed by node scripts/audit.mjs for the three-viewport browser audit on loopback port 31881.

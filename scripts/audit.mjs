@@ -78,17 +78,19 @@ try {
     assert.deepEqual(await matte.evaluateAll(images => images.map(img => getComputedStyle(img).filter)),
       Array(2).fill("brightness(0.92) contrast(1.02)"));
     const copy = await page.locator("body").innerText();
-    assert.doesNotMatch(await page.content(), /tethyn|stub|KFC|Nokia|earlier roles|event usher|warehouse operations/i);
+    assert.doesNotMatch(await page.content(), /stub|KFC|Nokia|earlier roles|event usher|warehouse operations/i);
     const web = page.locator("#projects + #web-builds");
     assert.ok(await page.getByRole("heading", {name:"Selected Work", exact:true}).isVisible());
     assert.ok(await web.getByRole("heading", {name:"Web & Interactive Builds", exact:true}).isVisible());
-    assert.deepEqual(await web.locator("article h3").allTextContents(), ["Digital Letter Website","ST Detailing"]);
+    assert.deepEqual(await web.locator("article h3").allTextContents(), ["Digital Letter Website","ST Detailing","TETHYN"]);
+    assert.doesNotMatch(await page.locator("#projects").innerHTML(), /tethyn/i);
     assert.deepEqual(await web.locator("a").evaluateAll(links => links.map(link => link.href)), [
       "https://jipuk.pages.dev/", "https://github.com/saturn-amarbat/Digital-Letter-Website",
       "https://stchicagolanddetailing.com/", "https://github.com/saturn-amarbat/St-detailing-website",
+      "https://tethynmusic.com/",
     ]);
     assert.ok(await web.evaluate(el => el.getBoundingClientRect().top > el.previousElementSibling.getBoundingClientRect().bottom));
-    assert.equal(await page.locator("article .media-viewport > .media-content:visible").count(), 7);
+    assert.equal(await page.locator("article .media-viewport > .media-content:visible").count(), 8);
     const source = await page.evaluate(async () => {
       const img = new Image();
       img.src = "/media/saturn.webp";
@@ -96,9 +98,12 @@ try {
       return [img.naturalWidth,img.naturalHeight];
     });
     assert.deepEqual(source,[2048,2048]);
-    assert.doesNotMatch(copy, /tethyn|electronic music alias|stub|KFC|earlier roles|event usher|warehouse operations|SparkHacks 2026 team prototype/i);
+    assert.doesNotMatch(copy, /stub|KFC|earlier roles|event usher|warehouse operations|SparkHacks 2026 team prototype/i);
     assert.match(await cards.first().textContent(), /atomic reservation/i);
-    const demo = cards.first().getByRole("link", {name: /Live demo/});
+    const projectLinks = page.locator("article a");
+    assert.ok(await projectLinks.evaluateAll(links => links.every(a =>
+      a.target === "_blank" && a.relList.contains("noopener") && a.relList.contains("noreferrer"))));
+    const demo = cards.first().getByRole("link", {name: /Open website/});
     assert.ok(await demo.isVisible());
     assert.equal(await demo.getAttribute("href"), "https://spark-hacks-26-project-stage-craft.vercel.app/");
     assert.match(await cards.nth(2).locator(".contribution").innerText(), /led a four-person team.*about 80% of the core JavaScript.*three rounds of user studies/);
@@ -156,24 +161,72 @@ try {
         assert.deepEqual(small, []);
       }
       await checkControls();
-      const dialog = cards.locator("dialog");
-      await page.getByRole("button", {name:"Enlarge gameplay preview"}).click();
-      await dialog.waitFor({state:"visible"});
-      await checkControls();
-      await checkEdges();
-      await page.keyboard.press("Escape");
-      await dialog.waitFor({state:"hidden"});
-      await page.waitForFunction(() => !document.querySelector("dialog:not([hidden])"));
-      for (const article of await web.locator("article").all()) {
-        await article.getByRole("button", {name:/Preview/}).click();
-        const player = article.locator("dialog video");
-        await player.waitFor({state:"visible"});
-        await player.evaluate(video => video.play());
-        await page.waitForFunction(() => document.querySelector("dialog[open] video")?.currentTime > 0);
+      // Reset visibility after measuring the first row, then time a fresh entry.
+      await page.evaluate(() => scrollTo({top:0,behavior:"instant"}));
+      await page.waitForTimeout(300);
+      const frames = page.locator(".preview-frame");
+      assert.equal(await frames.count(), 5);
+      assert.deepEqual(await frames.locator("img").evaluateAll(imgs => imgs.map(i => i.getAttribute("src"))), [
+        "/media/stagecraft-home.webp", "/media/tempo-menu.webp", "/media/jipuk.webp",
+        "/media/st-detailing.webp", "/media/tethyn.webp",
+      ]);
+      for (const [i,frame] of (await frames.all()).entries()) {
+        await page.mouse.move(0,0);
+        await frame.evaluate(el => {
+          el.scrollIntoView({block:"center",behavior:"instant"});
+          const start = performance.now();
+          el.querySelector("video").addEventListener("play", () => {
+            el.dataset.startMs = String(performance.now() - start);
+          }, {once:true});
+        });
+        const clip = frame.locator(".inline-clip");
+        const toggle = frame.locator(".clip-toggle");
+        const waitPlaying = async () => page.waitForFunction(v => v.muted && !v.paused && v.currentTime > 0,
+          await clip.elementHandle(), {timeout:4000});
+        if (mobile) {
+          if (i === 0) {
+            await page.waitForTimeout(4500);
+            assert.ok(await clip.evaluate(v => v.paused), "Early autoplay");
+            await waitPlaying();
+            const delay = Number(await frame.getAttribute("data-start-ms"));
+            assert.ok(delay >= 4950 && delay < 6500, "Unexpected delay: " + delay);
+            console.log("Delayed playback",width,delay);
+            await toggle.tap();
+          }
+          await toggle.tap();
+        } else {
+          await toggle.hover();
+        }
+        await waitPlaying();
+        await checkEdges();
+        if (mobile) {
+          await page.evaluate(() => scrollTo({top:0,behavior:"instant"}));
+        } else {
+          await page.mouse.move(0,0);
+        }
+        await page.waitForFunction(v => v.paused,await clip.elementHandle(),{timeout:2000});
+        await frame.locator(".enlarge").click();
+        const dialog = frame.locator("dialog");
+        await dialog.waitFor({state:"visible"});
+        await page.waitForFunction(() => document.querySelector("dialog[open] video")?.currentTime > 0, null, {timeout:4000});
         await checkControls();
         await checkEdges();
-        await article.getByRole("button", {name:"Close"}).click();
-        await article.locator("dialog[hidden]").waitFor({state:"attached"});
+        if (i === 1) await page.keyboard.press("Escape");
+        else await dialog.getByRole("button",{name:"Close"}).click();
+        await frame.locator("dialog[hidden]").waitFor({state:"attached"});
+      }
+      assert.ok(await frames.locator("img").evaluateAll(imgs => imgs.every(i => i.naturalWidth >= 1280 && i.naturalHeight >= 720)));
+      // Capture navigations without sending traffic to third-party sites.
+      await page.context().route("https://**/*", route => route.fulfill({body:"Demo",contentType:"text/plain"}));
+      for (const link of await projectLinks.all()) {
+        const href = await link.getAttribute("href");
+        const popup = page.waitForEvent("popup",{timeout:4000});
+        await link.click();
+        const tab = await popup;
+        await tab.waitForURL(href);
+        assert.equal(await tab.evaluate(() => window.opener), null);
+        await tab.close();
+        assert.equal(page.url(),base + "/");
       }
       for (const summary of await cards.locator("summary").all()) {
         await summary.click();
@@ -219,7 +272,7 @@ try {
     const first = cards.first();
     if (!mobile) {
       for (const image of await matte.all()) {
-        await image.hover();
+        await image.locator("..").hover();
         await page.waitForFunction(img => getComputedStyle(img).filter === "brightness(1) contrast(1)", await image.elementHandle());
       }
       const frame = first.locator(".media-viewport");
@@ -236,6 +289,8 @@ try {
     await first.locator(".media-viewport").hover();
     assert.equal(await first.locator(".media-content").evaluate(el => getComputedStyle(el).transform), "none");
     assert.equal(await sheen(), false);
+    await page.waitForTimeout(mobile ? 5200 : 350);
+    assert.ok(await first.locator(".inline-clip").evaluate(v => v.paused), "Reduced motion must keep the poster still");
     assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.playState === "running").length), 0);
     await checkEdges();
     await page.waitForLoadState("networkidle");

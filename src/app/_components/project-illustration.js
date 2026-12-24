@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { CloudSun, Wind } from "lucide-react";
 
 function Forecast() {
@@ -51,16 +50,11 @@ function Candles() {
 export function ProjectIllustration({ id }) {
   return (
     <div className="media-viewport">
-      {id === "stagecraft" ? (
-        <Image className="media-content" src="/media/stagecraft.png" width={1024} height={698}
-          alt="StageCraft marketplace search, rental filters and equipment listings" unoptimized />
-      ) : (
-        <svg className="media-content" viewBox="0 0 360 160" aria-hidden="true" fill="none" stroke="var(--muted)">
-          {id === "castward" && <Forecast />}
-          {id === "checkers2088" && <Board />}
-          {id === "trade-ops" && <Candles />}
-        </svg>
-      )}
+      <svg className="media-content" viewBox="0 0 360 160" aria-hidden="true" fill="none" stroke="var(--muted)">
+        {id === "castward" && <Forecast />}
+        {id === "checkers2088" && <Board />}
+        {id === "trade-ops" && <Candles />}
+      </svg>
     </div>
   );
 }

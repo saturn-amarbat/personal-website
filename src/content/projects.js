@@ -6,6 +6,11 @@ export const projects = {
       contribution: "I built Next.js API routes for listings and search and fixed how the assistant adds earlier search results to the cart.",
       category: "Full-stack / Applied AI",
       context: "Theatrical rentals · SparkHacks 2026",
+      preview: {
+        src: "/media/stagecraft-preview.mp4",
+        poster: "/media/stagecraft-home.webp",
+        alt: "StageCraft homepage featuring theatrical rentals and scene search",
+      },
       summary: "A marketplace where theater crews can describe a scene to find costumes, props, and equipment.",
       stack: ["Next.js", "TypeScript", "PostgreSQL", "pgvector"],
       decisions: [
@@ -14,7 +19,7 @@ export const projects = {
       ],
       publicLink: {
         href: "https://spark-hacks-26-project-stage-craft.vercel.app/",
-        label: "Live demo",
+        label: "Open website",
       },
       repoUrl:
         "https://github.com/saturn-amarbat/SparkHacks-26-Project-Stage-Craft-Web-App",
@@ -31,9 +36,8 @@ export const projects = {
       context: "Android port · Touch controls",
       preview: {
         src: "/media/tempo-run.mp4",
-        poster: "/media/tempo-run.webp",
-        width: 768,
-        height: 432,
+        poster: "/media/tempo-menu.webp",
+        alt: "Trials of Tempo title menu with Start, Customize and Instructions",
       },
       summary:
         "A rhythm runner where players dodge obstacles as the tempo rises.",
@@ -115,6 +119,7 @@ export const projects = {
     {
       id: "jipuk",
       title: "Digital Letter Website",
+      alt: "Black envelope with a dark wax seal",
       summary: "An interactive letter that opens with an animated envelope and reveals a personal message.",
       publicLink: { href: "https://jipuk.pages.dev/", label: "Open letter" },
       repoUrl: "https://github.com/saturn-amarbat/Digital-Letter-Website",
@@ -122,9 +127,17 @@ export const projects = {
     {
       id: "st-detailing",
       title: "ST Detailing",
+      alt: "ST Chicagoland mobile detailing homepage with a parked car",
       summary: "A local detailing website where drivers can compare service packages and pricing.",
-      publicLink: { href: "https://stchicagolanddetailing.com/", label: "Visit website" },
+      publicLink: { href: "https://stchicagolanddetailing.com/", label: "Open website" },
       repoUrl: "https://github.com/saturn-amarbat/St-detailing-website",
+    },
+    {
+      id: "tethyn",
+      title: "TETHYN",
+      alt: "TETHYN homepage with a silver wordmark and booking link",
+      summary: "I designed the visual identity and interactive site for my electronic music project, pairing motion and sound with mixes and booking links.",
+      publicLink: { href: "https://tethynmusic.com/", label: "Open website" },
     },
   ],
 };

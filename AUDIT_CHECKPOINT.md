@@ -149,3 +149,39 @@ Changed files
 - src/app/layout.js
 - src/app/opengraph-image.js
 - src/content/projects.js
+
+## M6 Web portfolio and interactive previews
+
+- [x] Restore TETHYN to Web & Interactive Builds only, superseding its prior exclusion.
+- [x] Capture five 1600 × 900 WebP posters from project pages. Use the StageCraft and ST Detailing homepages and the Trials of Tempo title menu. Add a silent StageCraft homepage recording.
+- [x] Verify hover, tap, delayed mobile playback, offscreen pause, enlarged playback and reduced motion. Verify every external project link opens a separate tab with an isolated opener. The browser test intercepts outbound traffic for the popup checks.
+
+An initial timing assertion exited 1 because it started measuring after the preview entered view. The corrected test measures from a fresh entry. Final mobile start times were 5004ms and 5003ms. Both desktop feature cards measured 864.02px.
+
+- npm run lint && npm run build — exit 0
+- node scripts/audit.mjs — exit 0 at 1280×937, 390×844 and 375×667
+- Playwright screenshot capture — exit 0
+
+Changed files
+
+- AUDIT_CHECKPOINT.md
+- DEVELOPMENT.md
+- README.md
+- docs/architecture.md
+- public/media/jipuk.webp
+- public/media/st-detailing.webp
+- public/media/stagecraft-home.webp
+- public/media/stagecraft-preview.mp4
+- public/media/stagecraft.png
+- public/media/tempo-menu.webp
+- public/media/tempo-run.webp
+- public/media/tethyn-preview.mp4
+- public/media/tethyn.webp
+- scripts/audit.mjs
+- src/app/_components/gameplay-preview.js
+- src/app/_components/media-dialog.js
+- src/app/_components/project-illustration.js
+- src/app/_components/project-preview.js
+- src/app/_components/project-sections.js
+- src/app/globals.css
+- src/content/projects.js

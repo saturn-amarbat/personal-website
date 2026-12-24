@@ -1,7 +1,6 @@
 import Image from "next/image";
-import { MediaDialog } from "./media-dialog";
 import { ProjectIllustration } from "./project-illustration";
-import { GameplayPreview } from "./gameplay-preview";
+import { ProjectPreview } from "./project-preview";
 import { ChevronDown } from "lucide-react";
 import { projects } from "@/content/projects";
 import { profile } from "@/content/profile";
@@ -51,9 +50,15 @@ function EngineeringProject({ project, featured }) {
         {featured && <p className="project-context">{project.context}</p>}
       </div>
       {project.preview ? (
-        <GameplayPreview preview={project.preview} />
+        <ProjectPreview id={project.id} title={project.title} preview={project.preview} />
       ) : (
         <ProjectIllustration id={project.id} />
+      )}
+      {project.id === "trials-of-tempo-mobile" && (
+        <div className="tempo-caption">
+          Browser gameplay · p5.js
+          <Image src="/media/tempo.webp" width={512} height={132} alt="Four character designs" unoptimized />
+        </div>
       )}
       <div className="project-body">
         <p className="project-summary">{project.summary}</p>
@@ -116,19 +121,13 @@ export function WebBuilds() {
           const poster = "/media/" + project.id + ".webp";
           return (
             <article className={`project tile ${project.id}`} key={project.id} aria-labelledby={project.id} data-reveal="block">
-              <div className="media-viewport">
-                <Image className="media-content" src={poster} width={480} height={270}
-                  alt={project.id === "jipuk" ? "Black envelope with a dark wax seal" : "Detailing packages and pricing"}
-                  unoptimized />
-              </div>
+              <ProjectPreview id={project.id} title={project.title}
+                preview={{src: "/media/" + project.id + "-preview.mp4", poster, alt: project.alt}} />
               <div className="project-body">
                 <h3 id={project.id}>{project.title}</h3>
                 <p className="project-summary">{project.summary}</p>
                 <div className="project-links">
                   <ProjectLinks project={project} />
-                  <MediaDialog id={project.id} title={project.title + " recording"}
-                    label={"Preview " + project.title} autoPlay
-                    preview={{src: "/media/" + project.id + "-preview.mp4", poster, width: 768, height: 432}} />
                 </div>
               </div>
             </article>
