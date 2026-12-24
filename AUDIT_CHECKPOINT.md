@@ -244,3 +244,34 @@ Changed files
 - src/app/opengraph-image.js
 - src/app/page.js
 - src/content/projects.js
+
+## M9 Copper hierarchy and restored TETHYN preview
+
+- [x] Restore TETHYN in Web & Interactive Builds with its HD poster, silent video and external link. Keep the five engineering cards separate. Label the StageCraft demo link “Open website”.
+- [x] Use copper for section and project headings, the role, navigation and interactive cues. Match published project typefaces with weights up to 600. Keep IBM Plex Sans on Checkers2088 and Trade Ops.
+- [x] Tighten the experience list and give the contact links icons, a smaller email label, keyboard focus and press feedback.
+
+Both featured cards measured 882.20px high at desktop width. Five previews passed playback and enlarged-player checks. Phone autoplay started after 5.003 and 5.006 seconds on the timed frame. The minimum measured contrast was 5.85 to 1, with zero Axe contrast violations and no console or network errors.
+
+- npm run build — exit 0
+- npm run lint — exit 0
+- node scripts/audit.mjs — initial exit 1 for the previous “Live demo” label. Updated the assertion for “Open website” and retained the exact URL check. Final exit 0 at 1280×937, 390×844 and 375×667.
+- npm run check:privacy — exit 0
+- npm run check:production — exit 0
+- Playwright screenshots and responsive width checks — exit 0 for copper-1280.png, copper-390.png, copper-web-768.png and copper-web-1339.png
+
+Changed files
+
+- AUDIT_CHECKPOINT.md
+- README.md
+- docs/architecture.md
+- package-lock.json
+- package.json
+- public/media/tethyn-preview.mp4
+- public/media/tethyn.webp
+- scripts/audit.mjs
+- src/app/_components/profile-sections.js
+- src/app/globals.css
+- src/app/layout.js
+- src/content/profile.js
+- src/content/projects.js

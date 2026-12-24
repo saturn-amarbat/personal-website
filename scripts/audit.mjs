@@ -40,6 +40,10 @@ try {
     await page.evaluate(() => document.fonts.ready);
     const checkTypography = async (resting = false) => {
       const result = await page.evaluate(rest => {
+        const productFonts = {
+          stagecraft: "Playfair Display", "trials-of-tempo-mobile": "Rajdhani",
+          castward: "Inter", "st-detailing": "Inter", jipuk: "Cinzel", tethyn: "Arial",
+        };
         const issues = [];
         let minimum = Infinity;
         for (const el of document.querySelectorAll("body *")) {
@@ -52,7 +56,8 @@ try {
             if (px < 13 || (el.matches(".project-summary,.contribution,.engineering-notes li,.responsibilities li,#about p") && px < 15))
               issues.push([el.outerHTML.slice(0,80),px]);
             const mono = el.matches("h2 span,.tags li,.eyebrow,.experience-dates");
-            const family = el.matches("h1 em") ? "Newsreader" : mono ? "IBM Plex Mono" : "IBM Plex Sans";
+            const family = productFonts[el.id] ??
+              (el.matches("h1 em") ? "Newsreader" : mono ? "IBM Plex Mono" : "IBM Plex Sans");
             if (!style.fontFamily.includes(family) || Number(style.fontWeight) > 600)
               issues.push([el.tagName,style.fontFamily,style.fontWeight]);
             if (mono && (parseFloat(style.letterSpacing) < px * 0.02 - 0.001 ||
@@ -60,8 +65,8 @@ try {
             if (el.matches("h1 em") && (style.fontStyle !== "italic" || style.fontWeight !== "400" ||
                 style.fontOpticalSizing !== "auto")) issues.push("Hero type");
           }
-          if (rest && el.matches("h2,h2 span")) {
-            const color = el.matches("h2") ? "rgb(244, 241, 235)" : "rgb(154, 150, 142)";
+          if (rest && el.matches("h2,h2 span,.project h3,.positioning")) {
+            const color = "rgb(212, 155, 114)";
             if (style.color !== color) issues.push([el.textContent,style.color]);
           }
         }
@@ -73,7 +78,7 @@ try {
     };
     await checkTypography(true);
     const loaded = await page.evaluate(() => [...document.fonts].filter(f => f.status === "loaded").map(f => f.family));
-    for (const name of ["IBM Plex Mono","IBM Plex Sans","Newsreader"]) {
+    for (const name of ["IBM Plex Mono","IBM Plex Sans","Newsreader","Playfair Display","Rajdhani","Inter","Cinzel"]) {
       assert.ok(loaded.some(f => f.includes(name) && !f.includes("Fallback")), name);
     }
     assert.equal(await page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(14, 15, 17)");
@@ -82,7 +87,7 @@ try {
       "01 — Selected Work","02 — Web & Interactive Builds","03 — About","04 — Experience","05 — Get in touch"
     ]);
     const slabs = page.locator(".hero .tile, .project, .background-grid section, .contact");
-    assert.equal(await slabs.count(), 12);
+    assert.equal(await slabs.count(), 13);
     assert.ok(await slabs.evaluateAll(nodes => nodes.every(el => {
       const style = getComputedStyle(el);
       const radius = parseFloat(style.borderRadius);
@@ -98,8 +103,15 @@ try {
         const channels = value.match(/[0-9]+/g).map(Number);
         return Math.max(...channels) - Math.min(...channels) <= 14;
       }))));
-    assert.doesNotMatch(await page.content(), /tethyn/i);
-    assert.equal(await page.locator('[href*="tethyn" i]').count(), 0);
+    assert.doesNotMatch(await page.locator("#projects").innerHTML(), /tethyn/i);
+    assert.equal(await page.locator('#web-builds .tethyn a[href="https://tethynmusic.com/"]').count(), 1);
+    assert.ok(await page.locator(".primary").evaluate(el => getComputedStyle(el).backgroundImage.includes("rgb(212, 155, 114)")));
+    assert.ok(await page.locator("#contact").evaluate(el => {
+      const size = selector => parseFloat(getComputedStyle(el.querySelector(selector)).fontSize);
+      const actions = el.querySelectorAll("a");
+      return actions.length === 3 && size("h2") > size(".contact-email") &&
+        [...actions].every(a => a.innerText.trim() && a.querySelector('svg:first-child[aria-hidden="true"]'));
+    }));
     const matte = page.locator(".stagecraft img, .jipuk img");
     assert.deepEqual(await matte.evaluateAll(images => images.map(img => getComputedStyle(img).filter)),
       Array(2).fill("brightness(0.92) contrast(1.02)"));
@@ -108,13 +120,14 @@ try {
     const web = page.locator("#projects + #web-builds");
     assert.ok(await page.getByRole("heading", {name:"01 — Selected Work", exact:true}).isVisible());
     assert.ok(await web.getByRole("heading", {name:"02 — Web & Interactive Builds", exact:true}).isVisible());
-    assert.deepEqual(await web.locator("article h3").allTextContents(), ["Digital Letter Website","ST Detailing"]);
+    assert.deepEqual(await web.locator("article h3").allTextContents(), ["Digital Letter Website","ST Detailing","TETHYN"]);
     assert.deepEqual(await web.locator("a").evaluateAll(links => links.map(link => link.href)), [
       "https://jipuk.pages.dev/", "https://github.com/saturn-amarbat/Digital-Letter-Website",
       "https://stchicagolanddetailing.com/", "https://github.com/saturn-amarbat/St-detailing-website",
+      "https://tethynmusic.com/",
     ]);
     assert.ok(await web.evaluate(el => el.getBoundingClientRect().top >= el.previousElementSibling.getBoundingClientRect().bottom - 0.01));
-    assert.equal(await page.locator("article .media-viewport > .media-content:visible").count(), 7);
+    assert.equal(await page.locator("article .media-viewport > .media-content:visible").count(), 8);
     const source = await page.evaluate(async () => {
       const img = new Image();
       img.src = "/media/saturn.webp";
@@ -127,7 +140,7 @@ try {
     const projectLinks = page.locator("article a");
     assert.ok(await projectLinks.evaluateAll(links => links.every(a =>
       a.target === "_blank" && a.relList.contains("noopener") && a.relList.contains("noreferrer"))));
-    const demo = cards.first().getByRole("link", {name: /Live demo/});
+    const demo = cards.first().getByRole("link", {name: /StageCraft: Open website/});
     assert.ok(await demo.isVisible());
     assert.equal(await demo.getAttribute("href"), "https://spark-hacks-26-project-stage-craft.vercel.app/");
     assert.ok(await cards.first().getByRole("link",{name:/GitHub/}).isVisible());
@@ -175,7 +188,7 @@ try {
       }
       for (const link of await page.locator('a[target="_blank"]').all()) {
         assert.match(await link.getAttribute("aria-label"), /.+ \(opens in a new tab\)$/);
-        assert.equal(await link.locator("svg").getAttribute("aria-hidden"), "true");
+        assert.ok(await link.locator("svg").evaluateAll(icons => icons.length && icons.every(icon => icon.ariaHidden === "true")));
       }
       async function checkControls() {
         await checkTypography();
@@ -191,10 +204,10 @@ try {
       await page.evaluate(() => scrollTo({top:0,behavior:"instant"}));
       await page.waitForTimeout(300);
       const frames = page.locator(".preview-frame");
-      assert.equal(await frames.count(), 4);
+      assert.equal(await frames.count(), 5);
       assert.deepEqual(await frames.locator("img").evaluateAll(imgs => imgs.map(i => i.getAttribute("src"))), [
         "/media/stagecraft-home.webp", "/media/tempo-menu.webp", "/media/jipuk.webp",
-        "/media/st-detailing.webp",
+        "/media/st-detailing.webp", "/media/tethyn.webp",
       ]);
       for (const [i,frame] of (await frames.all()).entries()) {
         await page.mouse.move(0,0);
@@ -289,7 +302,7 @@ try {
           surface = surface.parentElement;
         }
         let bg = channels(getComputedStyle(surface).backgroundColor);
-        if (el.matches(".primary")) bg = [220,216,208];
+        if (el.matches(".primary")) bg = [212,155,114];
         else if (el.matches(".clip-toggle span, .text-link:not(.secondary-link)")) bg = [40,42,45];
         else if (el.closest(".project,.hero,.background-grid,.contact")) bg = [25,27,30];
         const fg = channels(getComputedStyle(el).color);
@@ -312,9 +325,9 @@ try {
     }
     async function checkDepth(reduced) {
       const transformY = el => new DOMMatrix(getComputedStyle(el).transform).m42;
-      for (const control of [page.locator(".primary"), demo, first.locator("summary"), first.locator(".clip-toggle")]) {
+      for (const control of [page.locator(".primary"), demo, first.locator("summary"), first.locator(".clip-toggle"), page.locator(".contact-email"), page.locator("#contact a[aria-label^=GitHub]")]) {
         const key = await control.evaluateHandle(el => el.querySelector("span") || el);
-        const slab = control.locator("xpath=ancestor::*[self::article or contains(@class,'introduction')][1]");
+        const slab = control.locator("xpath=ancestor::*[self::article or @id='contact' or contains(@class,'introduction')][1]");
         await page.mouse.move(0,0);
         await control.evaluate(el => el.scrollIntoView({block:"center",behavior:"instant"}));
         await control.hover();
@@ -361,8 +374,8 @@ try {
       assert.ok(Math.abs(state.progress-state.expected) < 0.001);
       assert.equal(state.text,"rgb(212, 155, 114)");
       assert.equal(state.color,state.text);
-      assert.equal(state.heading,"rgb(244, 241, 235)");
-      assert.ok(state.inactive.every(color => color === "rgb(196, 192, 184)"));
+      assert.equal(state.heading,state.text);
+      assert.ok(state.inactive.every(color => color === "rgb(201, 175, 157)"));
       await checkEdges();
     }
     await first.locator(".media-viewport").hover();

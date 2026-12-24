@@ -1,4 +1,4 @@
-import { IBM_Plex_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono, Newsreader, Playfair_Display, Rajdhani, Inter, Cinzel } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/content/profile";
 
@@ -19,6 +19,20 @@ const editorial = Newsreader({
   weight: "variable",
   axes: ["opsz"],
   variable: "--font-editorial",
+});
+
+// Keep product typefaces out of the hero's preload queue.
+const stagecraft = Playfair_Display({
+  subsets: ["latin"], weight: "600", preload: false, variable: "--font-stagecraft",
+});
+const tempo = Rajdhani({
+  subsets: ["latin"], weight: "600", preload: false, variable: "--font-tempo",
+});
+const inter = Inter({
+  subsets: ["latin"], weight: "600", preload: false, variable: "--font-inter",
+});
+const letter = Cinzel({
+  subsets: ["latin"], weight: "400", preload: false, variable: "--font-letter",
 });
 
 const title = `${profile.name} | ${profile.role}`;
@@ -45,7 +59,10 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={[sans.variable, mono.variable, editorial.variable].join(" ")}>
+    <html lang="en" className={[
+      sans.variable, mono.variable, editorial.variable,
+      stagecraft.variable, tempo.variable, inter.variable, letter.variable,
+    ].join(" ")}>
       <body>{children}</body>
     </html>
   );

@@ -22,9 +22,9 @@ export const experience = [
     organization: "UIC Institute for Health Research and Policy",
     dates: "November 2023 – Present",
     responsibilities: [
-      "Created an Excel tracker for iBuy purchase receipts, monitored receipt emails, and recorded expenditure data.",
-      "Consolidated Word and PowerPoint onboarding materials into a central reference.",
-      "Supported research-material logistics and maintenance tracking, and helped organize shared workspaces and storage areas.",
+      "Built an Excel tracker to record iBuy expenses from emailed receipts.",
+      "Combined Word and PowerPoint onboarding materials into one reference.",
+      "Organized research materials and shared workspaces, and helped track maintenance.",
     ],
   },
 ];

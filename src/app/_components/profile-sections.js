@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
+import { ArrowDown, Download, Mail } from "lucide-react";
+import { FaGithub, FaLinkedin } from "react-icons/fa6";
 import { experience, profile } from "@/content/profile";
 import { ExternalLink } from "./external-link";
 
@@ -115,12 +116,16 @@ export function Contact() {
     >
       <h2 id="contact-title"><span>05</span> — Get in touch</h2>
       <div className="contact-actions">
-        <a className="contact-email" href={`mailto:${profile.email}`}>
+        <a className="text-link contact-email" href={'mailto:' + profile.email}>
+          <Mail size={18} aria-hidden="true" />
           {profile.email}
-          <ArrowUpRight size={24} aria-hidden="true" />
         </a>
-        <ExternalLink href={profile.githubUrl}>GitHub</ExternalLink>
-        <ExternalLink href={profile.linkedinUrl}>LinkedIn</ExternalLink>
+        <ExternalLink href={profile.githubUrl} label="GitHub">
+          <FaGithub size={18} aria-hidden="true" /> GitHub
+        </ExternalLink>
+        <ExternalLink href={profile.linkedinUrl} label="LinkedIn">
+          <FaLinkedin size={18} aria-hidden="true" /> LinkedIn
+        </ExternalLink>
       </div>
     </section>
   );

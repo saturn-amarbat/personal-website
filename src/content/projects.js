@@ -19,7 +19,7 @@ export const projects = {
       ],
       publicLink: {
         href: "https://spark-hacks-26-project-stage-craft.vercel.app/",
-        label: "Live demo",
+        label: "Open website",
       },
       repoUrl:
         "https://github.com/saturn-amarbat/SparkHacks-26-Project-Stage-Craft-Web-App",
@@ -131,6 +131,13 @@ export const projects = {
       summary: "A local detailing website where drivers can compare service packages and pricing.",
       publicLink: { href: "https://stchicagolanddetailing.com/", label: "Open website" },
       repoUrl: "https://github.com/saturn-amarbat/St-detailing-website",
+    },
+    {
+      id: "tethyn",
+      title: "TETHYN",
+      alt: "TETHYN homepage with a silver wordmark and booking link",
+      summary: "I designed the visual identity and built a site for my electronic music project with mixes and booking links.",
+      publicLink: { href: "https://tethynmusic.com/", label: "Open website" },
     },
   ],
 };
