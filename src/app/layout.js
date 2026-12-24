@@ -1,6 +1,25 @@
-import { GeistSans } from "geist/font/sans";
+import { IBM_Plex_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/content/profile";
+
+const sans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-sans",
+});
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+});
+// Next requires variable weight to expose opsz. The hero uses only 400 italic.
+const editorial = Newsreader({
+  subsets: ["latin"],
+  style: "italic",
+  weight: "variable",
+  axes: ["opsz"],
+  variable: "--font-editorial",
+});
 
 const title = `${profile.name} | ${profile.role}`;
 const description = [profile.name, profile.role, profile.availability].join(" · ");
@@ -26,7 +45,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={GeistSans.variable}>
+    <html lang="en" className={[sans.variable, mono.variable, editorial.variable].join(" ")}>
       <body>{children}</body>
     </html>
   );

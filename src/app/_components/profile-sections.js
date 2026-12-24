@@ -1,16 +1,12 @@
 import Image from "next/image";
-import { ArrowDown, ArrowUpRight, Download, MapPin } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { experience, profile } from "@/content/profile";
 import { ExternalLink } from "./external-link";
 
 export function Hero() {
   return (
     <section id="home" className="hero" aria-labelledby="hero-title">
-      <div className="introduction tile" data-hero-assembly>
-        <p className="eyebrow">
-          <span className="accent-line" />
-          Engineering portfolio
-        </p>
+      <div className="introduction">
         <h1 id="hero-title">
           {profile.name.split(" ")[0]}{" "}
           <em>{profile.name.split(" ").slice(1).join(" ")}</em>
@@ -27,7 +23,7 @@ export function Hero() {
         </div>
         <p className="hero-foot">{profile.availability}</p>
       </div>
-      <div className="profile-tile tile" data-hero-assembly>
+      <div className="profile-tile">
         <div className="portrait">
           <Image
             src="/media/saturn.webp"
@@ -40,7 +36,6 @@ export function Hero() {
         </div>
         <div className="profile-bar">
           <span className="location">
-            <MapPin size={15} aria-hidden="true" />
             {profile.location}
           </span>
           <div className="profile-links">
@@ -55,10 +50,8 @@ export function Hero() {
 
 export function About() {
   return (
-    <section id="about" className="section" aria-labelledby="about-title" data-reveal>
-      <h2 id="about-title" className="section-heading">
-        About
-      </h2>
+    <section id="about" className="section" aria-labelledby="about-title">
+      <h2 id="about-title"><span>03</span> — ABOUT</h2>
       <div className="about-copy">
         {profile.about.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
@@ -98,13 +91,10 @@ export function Experience() {
   return (
     <section
       id="experience"
-      data-reveal
       className="section"
       aria-labelledby="experience-title"
     >
-      <h2 id="experience-title" className="section-heading">
-        Experience
-      </h2>
+      <h2 id="experience-title"><span>04</span> — EXPERIENCE</h2>
       <ul className="experience-list">
         <RoleEntry {...currentRole} />
       </ul>
@@ -119,14 +109,12 @@ export function Contact() {
       className="section contact"
       aria-labelledby="contact-title"
     >
-      <div>
-        <h2 id="contact-title">Get in touch</h2>
+      <h2 id="contact-title"><span>05</span> — CONTACT</h2>
+      <div className="contact-actions">
         <a className="contact-email" href={`mailto:${profile.email}`}>
           {profile.email}
           <ArrowUpRight size={24} aria-hidden="true" />
         </a>
-      </div>
-      <div className="contact-links">
         <ExternalLink href={profile.githubUrl}>GitHub</ExternalLink>
         <ExternalLink href={profile.linkedinUrl}>LinkedIn</ExternalLink>
       </div>

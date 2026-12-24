@@ -5,8 +5,7 @@ import {
   Hero,
 } from "./_components/profile-sections";
 import { EngineeringProjects, WebBuilds } from "./_components/project-sections";
-import { SiteFooter, SiteHeader } from "./_components/site-chrome";
-import { ScrollReveals } from "./_components/scroll-reveals";
+import { SiteHeader } from "./_components/site-chrome";
 
 export default function Home() {
   return (
@@ -19,14 +18,10 @@ export default function Home() {
         <Hero />
         <EngineeringProjects />
         <WebBuilds />
-        <div className="background-grid">
-          <About />
-          <Experience />
-        </div>
+        <About />
+        <Experience />
         <Contact />
       </main>
-      <SiteFooter />
-      <ScrollReveals />
     </div>
   );
 }

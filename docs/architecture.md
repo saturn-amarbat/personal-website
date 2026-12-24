@@ -2,10 +2,10 @@
 
 ## Next.js and content
 
-The Next.js 16 App Router serves a single portfolio page. [`src/app/page.js`](../src/app/page.js) composes the site chrome, hero, selected work, web builds, about, experience, and contact. Navigation uses in-page anchors. The page and its section components render on the server by default. Client components handle media controls and scroll reveals.
+The Next.js 16 App Router serves a single portfolio page. [`src/app/page.js`](../src/app/page.js) composes the site chrome, hero, selected work, web builds, about, experience, and contact. Navigation uses in-page anchors. The page and its section components render on the server by default. Client components handle media controls, the active navigation link and scroll progress.
 
 - [`src/content/projects.js`](../src/content/projects.js) holds project titles, summaries, contributions, engineering notes, links, and media descriptors. [Project sections](../src/app/_components/project-sections.js) render five projects with the stack, contribution, and design decisions visible. The first two selected entries receive featured cards. A separate web section presents three standalone sites.
-- [`src/content/profile.js`](../src/content/profile.js) holds the profile, education, experience, contact links, and public résumé path. [Profile sections](../src/app/_components/profile-sections.js) render that content. [Site chrome](../src/app/_components/site-chrome.js) provides the wordmark, primary navigation, and footer.
+- [`src/content/profile.js`](../src/content/profile.js) holds the profile, education, experience, contact links, and public résumé path. [Profile sections](../src/app/_components/profile-sections.js) render that content. [Site chrome](../src/app/_components/site-chrome.js) provides text navigation and a two-pixel reading progress bar.
 - [`src/app/layout.js`](../src/app/layout.js) sets document metadata and the canonical URL. App Router metadata files provide robots.txt, sitemap, icon, manifest, and social images. [`next.config.mjs`](../next.config.mjs) sets response headers, including noindex for the public résumé.
 
 ## Layout and media
@@ -17,4 +17,4 @@ The Next.js 16 App Router serves a single portfolio page. [`src/app/page.js`](..
 
 ## Accessibility
 
-The page uses a skip link, named navigation, semantic landmarks and headings, visible keyboard focus, meaningful image alternatives, and native `details` disclosures for engineering notes. Native dialogs support keyboard activation, Escape, and focus return. Reduced-motion styles limit animation, and [scroll reveals](../src/app/_components/scroll-reveals.js) run only when motion is allowed.
+The page uses a skip link, named navigation, semantic landmarks and headings, visible keyboard focus, meaningful image alternatives, and native `details` disclosures for engineering notes. Native dialogs support keyboard activation, Escape, and focus return. Reduced motion disables automatic previews and smooth scrolling.

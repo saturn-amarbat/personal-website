@@ -1,5 +1,3 @@
-import Image from "next/image";
-import { ProjectIllustration } from "./project-illustration";
 import { ProjectPreview } from "./project-preview";
 import { ChevronDown } from "lucide-react";
 import { projects } from "@/content/projects";
@@ -41,7 +39,6 @@ function EngineeringProject({ project, featured }) {
   return (
     <article
       className={`project ${featured ? "tile" : "secondary-project"} ${project.id}`}
-      data-reveal="block"
       aria-labelledby={project.id}
     >
       <div className="project-name">
@@ -49,16 +46,8 @@ function EngineeringProject({ project, featured }) {
         <h3 id={project.id}>{project.title}</h3>
         {featured && <p className="project-context">{project.context}</p>}
       </div>
-      {project.preview ? (
+      {project.preview && (
         <ProjectPreview id={project.id} title={project.title} preview={project.preview} />
-      ) : (
-        <ProjectIllustration id={project.id} />
-      )}
-      {project.id === "trials-of-tempo-mobile" && (
-        <div className="tempo-caption">
-          Browser gameplay · p5.js
-          <Image src="/media/tempo.webp" width={512} height={132} alt="Four character designs" unoptimized />
-        </div>
       )}
       <div className="project-body">
         <p className="project-summary">{project.summary}</p>
@@ -93,8 +82,8 @@ function EngineeringProject({ project, featured }) {
 export function EngineeringProjects() {
   return (
     <section id="projects" className="section" aria-labelledby="projects-title">
-      <div className="section-heading" data-reveal>
-        <h2 id="projects-title"><span aria-hidden="true">01</span>Selected Work</h2>
+      <div className="section-heading">
+        <h2 id="projects-title"><span>01</span> — PROJECTS</h2>
         <ExternalLink href={profile.githubUrl}>All repositories</ExternalLink>
       </div>
       <div className="work-grid">
@@ -113,14 +102,12 @@ export function EngineeringProjects() {
 export function WebBuilds() {
   return (
     <section id="web-builds" className="section" aria-labelledby="web-title">
-      <div className="section-heading" data-reveal>
-        <h2 id="web-title"><span aria-hidden="true">02</span>Web &amp; Interactive Builds</h2>
-      </div>
+      <h2 id="web-title"><span>02</span> — WEB &amp; INTERACTIVE BUILDS</h2>
       <div className="web-grid">
         {projects.web.map((project) => {
           const poster = "/media/" + project.id + ".webp";
           return (
-            <article className={`project tile ${project.id}`} key={project.id} aria-labelledby={project.id} data-reveal="block">
+            <article className={`project tile ${project.id}`} key={project.id} aria-labelledby={project.id}>
               <ProjectPreview id={project.id} title={project.title}
                 preview={{src: "/media/" + project.id + "-preview.mp4", poster, alt: project.alt}} />
               <div className="project-body">

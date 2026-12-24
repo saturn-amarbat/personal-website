@@ -1,66 +1,59 @@
-import { profile } from "@/content/profile";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 
 const navigation = [
-  { label: "Projects", href: "#projects" },
-  { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
-  { label: "Contact", href: "#contact" },
+  ["projects", "Projects"],
+  ["web-builds", "Web"],
+  ["about", "About"],
+  ["experience", "Experience"],
+  ["contact", "Contact"],
 ];
 
 export function SiteHeader() {
+  const header = useRef(null);
+  const bar = useRef(null);
+  const [current, setCurrent] = useState("home");
+
+  useEffect(() => {
+    const sections = navigation.map(([id]) => document.getElementById(id));
+    const root = document.documentElement;
+    let frame;
+    function update() {
+      frame = null;
+      const range = root.scrollHeight - root.clientHeight;
+      const progress = range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0;
+      const edge = header.current.offsetHeight + 2;
+      const section = sections.findLast(el => el.getBoundingClientRect().top <= edge);
+      setCurrent(range > 0 && scrollY >= range - 1 ? "contact" : section?.id ?? "home");
+      bar.current.style.transform = "scaleX(" + progress + ")";
+    }
+    function schedule() {
+      frame ??= requestAnimationFrame(update);
+    }
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.body);
+    window.addEventListener("scroll", schedule, {passive: true});
+    window.addEventListener("resize", schedule);
+    schedule();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
-    <header id="top" className="site-header">
-      <a className="wordmark" href="#home" aria-label="SATURNMADE home">
-        <svg
-          className="saturn-mark"
-          viewBox="0 0 40 40"
-          width="32"
-          height="32"
-          aria-hidden="true"
-        >
-          <circle cx="20" cy="20" r="10.5" fill="currentColor" />
-          <g className="saturn-orbit-scroll">
-            <g className="saturn-orbit-gesture">
-              <g transform="rotate(-24 20 20)">
-                <path
-                  d="M3 20a17 5.5 0 0 0 34 0"
-                  fill="none"
-                  stroke="var(--canvas)"
-                  strokeWidth="5"
-                />
-                <ellipse
-                  cx="20"
-                  cy="20"
-                  rx="17"
-                  ry="5.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                />
-              </g>
-            </g>
-          </g>
-        </svg>
-        SATURNMADE
-      </a>
+    <header ref={header} className="site-header" data-section={current}>
+      <div className="reading-progress" ref={bar} aria-hidden="true" />
       <nav aria-label="Main navigation">
-        {navigation.map(({ label, href }) => (
-          <a href={href} key={href}>
+        {navigation.map(([id, label]) => (
+          <a key={id} href={"#" + id} aria-current={current === id ? "location" : undefined}>
             {label}
           </a>
         ))}
       </nav>
     </header>
-  );
-}
-
-export function SiteFooter() {
-  return (
-    <footer className="site-footer">
-      <p>© 2026 {profile.name}</p>
-      <a className="text-link" href="#top">
-        Back to top <span aria-hidden="true">↑</span>
-      </a>
-    </footer>
   );
 }

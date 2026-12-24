@@ -185,3 +185,30 @@ Changed files
 - src/app/_components/project-sections.js
 - src/app/globals.css
 - src/content/projects.js
+
+## M7 Minimal navigation and typography
+
+- [x] Alternate black and white sections. Use a 2px scroll indicator, text navigation, 60% inactive links, muted chartreuse and a single filled résumé action.
+- [x] Remove the footer shortcut, orbit, grid, decorative illustrations, sheen and scroll effects. Retain the working media previews.
+- [x] Use IBM Plex Sans at 400, 500 and 600 and IBM Plex Mono at 400 and 500. Use 13px for section indices under the revised minimum. Next requires the variable Newsreader face to expose opsz, with CSS restricting it to the italic surname at 400.
+
+All five navigation targets passed section, progress and color checks. Both featured projects measured 839.61px at desktop width. The minimum measured text contrast was 5.74 to 1. Preview and link tests passed on all three viewports.
+
+- npm run lint && npm run build && node scripts/audit.mjs — exit 0 at 1280×937, 390×844 and 375×667
+- Playwright screenshot capture — exit 0
+
+Changed files
+
+- AUDIT_CHECKPOINT.md
+- docs/architecture.md
+- package-lock.json
+- package.json
+- scripts/audit.mjs
+- src/app/_components/profile-sections.js
+- src/app/_components/project-illustration.js
+- src/app/_components/project-sections.js
+- src/app/_components/scroll-reveals.js
+- src/app/_components/site-chrome.js
+- src/app/globals.css
+- src/app/layout.js
+- src/app/page.js

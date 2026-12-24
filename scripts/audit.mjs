@@ -51,15 +51,18 @@ try {
             minimum = Math.min(minimum, px);
             if (px < 13 || (el.matches(".project-summary,.contribution,.engineering-notes li,.responsibilities li,#about p") && px < 15))
               issues.push([el.outerHTML.slice(0,80),px]);
-            if (!el.matches("h1 em") && !/geist/i.test(style.fontFamily)) issues.push([el.tagName,style.fontFamily]);
+            const mono = el.matches("h2 span,.tags li,.eyebrow,.experience-dates");
+            const family = el.matches("h1 em") ? "Newsreader" : mono ? "IBM Plex Mono" : "IBM Plex Sans";
+            if (!style.fontFamily.includes(family) || Number(style.fontWeight) > 600)
+              issues.push([el.tagName,style.fontFamily,style.fontWeight]);
+            if (mono && (parseFloat(style.letterSpacing) < px * 0.02 - 0.001 ||
+                !style.fontVariantNumeric.includes("tabular-nums"))) issues.push(el.outerHTML);
+            if (el.matches("h1 em") && (style.fontStyle !== "italic" || style.fontWeight !== "400" ||
+                style.fontOpticalSizing !== "auto")) issues.push("Hero type");
           }
-          if (rest) {
-            const colors = el instanceof SVGElement ? [style.stroke,style.fill] : [style.color];
-            for (const color of colors) {
-              if (!color.startsWith("rgb")) continue;
-              const [r,g,b] = color.match(/[0-9]+/g).map(Number);
-              if (b > r + 3 || g > r + 3 || r - b > 14) issues.push([el.tagName,color]);
-            }
+          if (rest && el.matches("h2,h2 span")) {
+            const accent = el.closest("section").matches(":nth-child(even)") ? "rgb(81, 105, 35)" : "rgb(190, 215, 131)";
+            if (style.color !== accent) issues.push([el.textContent,style.color]);
           }
         }
         return {minimum,issues};
@@ -69,19 +72,28 @@ try {
       if (resting) console.log("Minimum text size", result.minimum);
     };
     await checkTypography(true);
-    assert.ok(await page.evaluate(() => [...document.fonts].some(f => /geist/i.test(f.family) && f.status === "loaded")));
-    for (const selector of ["h1","h1 em","h2","h3",".contact-email"]) {
-      assert.ok(await page.locator(selector).evaluateAll(nodes => nodes.length && nodes.every(el =>
-        getComputedStyle(el).color === "rgb(244, 241, 235)")), selector);
+    const loaded = await page.evaluate(() => [...document.fonts].filter(f => f.status === "loaded").map(f => f.family));
+    for (const name of ["IBM Plex Mono","IBM Plex Sans","Newsreader"]) {
+      assert.ok(loaded.some(f => f.includes(name) && !f.includes("Fallback")), name);
     }
+    assert.deepEqual(await page.locator("main > section").evaluateAll(nodes =>
+      nodes.map(el => getComputedStyle(el).backgroundColor)),
+      Array(3).fill(["rgb(0, 0, 0)", "rgb(255, 255, 255)"]).flat());
+    assert.equal(await page.locator("nav svg, a[href='#top'], .site-footer").count(), 0);
+    assert.deepEqual(await page.locator("main h2").allTextContents(), [
+      "01 — PROJECTS","02 — WEB & INTERACTIVE BUILDS","03 — ABOUT","04 — EXPERIENCE","05 — CONTACT"
+    ]);
+    assert.deepEqual(await page.locator("a, button, summary").evaluateAll(nodes =>
+      nodes.filter(el => getComputedStyle(el).backgroundColor === "rgb(190, 215, 131)").map(el => el.className)),
+      ["button primary"]);
     const matte = page.locator(".stagecraft img, .jipuk img");
     assert.deepEqual(await matte.evaluateAll(images => images.map(img => getComputedStyle(img).filter)),
       Array(2).fill("brightness(0.92) contrast(1.02)"));
     const copy = await page.locator("body").innerText();
     assert.doesNotMatch(await page.content(), /stub|KFC|Nokia|earlier roles|event usher|warehouse operations/i);
     const web = page.locator("#projects + #web-builds");
-    assert.ok(await page.getByRole("heading", {name:"Selected Work", exact:true}).isVisible());
-    assert.ok(await web.getByRole("heading", {name:"Web & Interactive Builds", exact:true}).isVisible());
+    assert.ok(await page.getByRole("heading", {name:"01 — PROJECTS", exact:true}).isVisible());
+    assert.ok(await web.getByRole("heading", {name:"02 — WEB & INTERACTIVE BUILDS", exact:true}).isVisible());
     assert.deepEqual(await web.locator("article h3").allTextContents(), ["Digital Letter Website","ST Detailing","TETHYN"]);
     assert.doesNotMatch(await page.locator("#projects").innerHTML(), /tethyn/i);
     assert.deepEqual(await web.locator("a").evaluateAll(links => links.map(link => link.href)), [
@@ -89,8 +101,8 @@ try {
       "https://stchicagolanddetailing.com/", "https://github.com/saturn-amarbat/St-detailing-website",
       "https://tethynmusic.com/",
     ]);
-    assert.ok(await web.evaluate(el => el.getBoundingClientRect().top > el.previousElementSibling.getBoundingClientRect().bottom));
-    assert.equal(await page.locator("article .media-viewport > .media-content:visible").count(), 8);
+    assert.ok(await web.evaluate(el => el.getBoundingClientRect().top >= el.previousElementSibling.getBoundingClientRect().bottom - 0.01));
+    assert.equal(await page.locator("article .media-viewport > .media-content:visible").count(), 5);
     const source = await page.evaluate(async () => {
       const img = new Image();
       img.src = "/media/saturn.webp";
@@ -141,7 +153,7 @@ try {
     }
     await checkEdges();
     if (phase >= 3) {
-      assert.equal(await page.locator("h1").evaluate(el => getComputedStyle(el).fontWeight), "700");
+      assert.equal(await page.locator("h1").evaluate(el => getComputedStyle(el).fontWeight), "600");
       const titles = await page.locator("h3").allTextContents();
       assert.equal(new Set(titles).size, titles.length);
       for (const heading of await page.locator("h3").all()) {
@@ -246,28 +258,33 @@ try {
       return report.violations.flatMap(rule => rule.nodes.map(node => [node.target, node.failureSummary]));
     });
     assert.deepEqual(contrast, []);
-    // Use an upper bound for the brightest hero dot and notes surface
-    // where axe cannot determine the background behind each glyph.
+    // Composite translucent navigation text against the section currently beneath it.
     const minimum = await page.evaluate(() => {
       function luminance(rgb) {
         const channels = rgb.map(n => n / 255).map(v =>
           v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
         return channels[0]*0.2126 + channels[1]*0.7152 + channels[2]*0.0722;
       }
-      const rgb = value => value.match(/[0-9]+/g).slice(0,3).map(Number);
+      const channels = value => value.match(/[\d.]+/g).map(Number);
       const ratios = [...document.querySelectorAll(".site-shell *")].filter(el =>
         el.getClientRects().length && [...el.childNodes].some(node =>
           node.nodeType === Node.TEXT_NODE && node.textContent.trim())
       ).map(el => {
-        const style = getComputedStyle(el);
-        const bg = el.matches(".primary,.skip-link") ? rgb(style.backgroundColor) : [39,39,39];
-        const a = luminance(rgb(style.color)) + 0.05;
+        let surface = el;
+        while (surface.parentElement && getComputedStyle(surface).backgroundColor === "rgba(0, 0, 0, 0)") {
+          surface = surface.parentElement;
+        }
+        const bg = channels(getComputedStyle(surface).backgroundColor);
+        const fg = channels(getComputedStyle(el).color);
+        const alpha = fg[3] ?? 1;
+        const composite = bg.map((v,i) => v*(1-alpha) + fg[i]*alpha);
+        const a = luminance(composite) + 0.05;
         const b = luminance(bg) + 0.05;
         return Math.max(a,b) / Math.min(a,b);
       });
       return Math.min(...ratios);
     });
-    console.log("Minimum bounded contrast", minimum);
+    console.log("Minimum text contrast", minimum);
     assert.ok(Number.isFinite(minimum) && minimum >= 4.5);
     const first = cards.first();
     if (!mobile) {
@@ -275,20 +292,40 @@ try {
         await image.locator("..").hover();
         await page.waitForFunction(img => getComputedStyle(img).filter === "brightness(1) contrast(1)", await image.elementHandle());
       }
-      const frame = first.locator(".media-viewport");
-      await frame.hover();
-      await page.waitForTimeout(500);
-      const scale = await frame.locator("img").evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
-      assert.ok(Math.abs(scale - 1.02) < 0.001);
     }
-    await first.hover();
-    const sheen = () => first.evaluate(el => !!el.style.getPropertyValue("--mx") && !!el.style.getPropertyValue("--my"));
-    assert.equal(await sheen(), !mobile);
     await page.emulateMedia({reducedMotion:"reduce"});
-    await page.waitForFunction(() => !document.querySelector(".project").style.getPropertyValue("--mx"));
+    await page.mouse.move(0,0);
+    for (const link of await page.locator("nav a").all()) {
+      const href = await link.getAttribute("href");
+      await link.click();
+      await page.mouse.move(0,0);
+      await page.waitForFunction(hash => document.querySelector("nav [aria-current]")?.hash === hash, href, {timeout:3000});
+      const state = await page.evaluate(() => {
+        const active = document.querySelector("nav [aria-current]");
+        const bar = document.querySelector(".reading-progress");
+        const css = getComputedStyle(bar);
+        return {
+          top: bar.getBoundingClientRect().top, height: css.height,
+          progress: new DOMMatrix(css.transform).a,
+          expected: scrollY / (document.documentElement.scrollHeight - innerHeight),
+          color: css.backgroundColor, outline: css.boxShadow,
+          text: getComputedStyle(active).color,
+          heading: getComputedStyle(document.querySelector(active.hash + " h2")).color,
+          inactive: [...document.querySelectorAll("nav a:not([aria-current])")].map(a => getComputedStyle(a).color),
+        };
+      });
+      assert.equal(state.top,0);
+      assert.equal(state.height,"2px");
+      assert.equal(state.outline,"none");
+      assert.ok(Math.abs(state.progress-state.expected) < 0.001);
+      assert.equal(state.text,state.heading);
+      assert.equal(state.color,state.heading);
+      const inactive = state.text === "rgb(81, 105, 35)" ? "rgba(0, 0, 0, 0.6)" : "rgba(255, 255, 255, 0.6)";
+      assert.ok(state.inactive.every(color => color === inactive));
+      await checkEdges();
+    }
     await first.locator(".media-viewport").hover();
     assert.equal(await first.locator(".media-content").evaluate(el => getComputedStyle(el).transform), "none");
-    assert.equal(await sheen(), false);
     await page.waitForTimeout(mobile ? 5200 : 350);
     assert.ok(await first.locator(".inline-clip").evaluate(v => v.paused), "Reduced motion must keep the poster still");
     assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.playState === "running").length), 0);
