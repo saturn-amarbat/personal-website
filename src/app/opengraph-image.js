@@ -25,7 +25,7 @@ export default function Image() {
           display: "flex",
           justifyContent: "space-between",
           fontSize: 24,
-          color: "#c2c0ba",
+          color: "#c4c0b8",
         }}
       >
         <span>SOFTWARE ENGINEERING</span>
@@ -36,7 +36,7 @@ export default function Image() {
           {profile.name}
         </div>
         <div style={{ fontSize: 32 }}>{profile.role}</div>
-        <div style={{ fontSize: 26, color: "#c2c0ba" }}>
+        <div style={{ fontSize: 26, color: "#c4c0b8" }}>
           {`UIC Computer Science · Expected ${profile.graduation}`}
         </div>
       </div>
@@ -47,7 +47,7 @@ export default function Image() {
           borderTop: "1px solid #383a39",
           paddingTop: 24,
           fontSize: 22,
-          color: "#efae86",
+          color: "#f4f1eb",
         }}
       >
         <span>saturnmade.tech</span>

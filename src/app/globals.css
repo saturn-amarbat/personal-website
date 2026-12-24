@@ -3,12 +3,12 @@
 :root {
   color-scheme: dark;
   --canvas: #101111;
-  --surface: #171c21;
+  --surface: #151617;
   --text: #f4f1eb;
-  --secondary: #c1ccd6;
-  --muted: #adbcca;
-  --line: rgb(189 213 232 / 18%);
-  --accent: #7dd3fc;
+  --secondary: #c4c0b8;
+  --muted: #9a968e;
+  --line: rgba(244, 241, 235, 0.10);
+  --accent: #d49b72;
   --radius: 14px;
   --gap: 14px;
 }
@@ -23,14 +23,16 @@ body {
   margin: 0;
   background: var(--canvas);
   color: var(--text);
-  font-family: Arial, Helvetica, sans-serif;
-  line-height: 1.55;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1;
+  line-height: 1.6;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 ::selection {
   color: #151514;
-  background: var(--accent);
+  background: var(--text);
 }
 a {
   color: inherit;
@@ -91,7 +93,7 @@ nav a,
 }
 nav a,
 .text-link {
-  font-size: 14px;
+  font-size: 15px;
 }
 nav a,
 .project :is(button, a, summary) {
@@ -101,10 +103,6 @@ nav a,
 nav a {
   justify-content: center;
   color: var(--secondary);
-}
-a:hover,
-summary:hover {
-  color: var(--accent);
 }
 .skip-link {
   position: absolute;
@@ -140,34 +138,34 @@ summary:hover {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(circle, rgb(157 198 222 / 26%) 1px, transparent 1px) 0 0 / 19px 19px;
+  background: radial-gradient(circle, rgb(244 241 235 / 14%) 1px, transparent 1px) 0 0 / 19px 19px;
   mask-image: radial-gradient(ellipse at 49% 30%, black, transparent 76%);
 }
 .introduction {
   grid-column: span 7;
   padding: clamp(26px, 3.3vw, 48px);
-  background: rgb(21 26 31 / 58%);
+  background: rgb(21 22 23 / 58%);
 }
 .eyebrow,
 .location,
 .project-context,
 .experience-dates,
 .hero-foot {
-  font-family: ui-monospace, Consolas, monospace;
+  letter-spacing: 0.025em;
 }
 .eyebrow {
   display: flex;
   align-items: center;
   gap: 10px;
   color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.09em;
+  font-size: 13px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 .accent-line {
   width: 26px;
   height: 2px;
-  background: var(--accent);
+  background: var(--text);
 }
 h1,
 h2,
@@ -175,10 +173,11 @@ h3,
 h4 {
   line-height: 1.05;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 h1 {
+  letter-spacing: -0.03em;
   font-size: clamp(65px, 7vw, 100px);
   margin: 24px 0 18px;
   line-height: 0.95;
@@ -188,7 +187,7 @@ h1 em {
   font:
     italic 1em/0.98 Georgia,
     serif;
-  color: var(--accent);
+  color: var(--text);
   letter-spacing: -0.03em;
 }
 .positioning,
@@ -201,6 +200,7 @@ h1 em {
 }
 .hero-summary,
 .project-summary,
+.contribution,
 .about-copy,
 .responsibilities,
 .engineering-notes {
@@ -222,22 +222,22 @@ h1 em {
   padding: 0 18px;
   border-radius: 30px;
   border: 1px solid #626360;
-  font-size: 14px;
+  font-size: 15px;
 }
 .primary {
   background: var(--text);
-  color: #191a19;
+  color: var(--canvas);
   border-color: transparent;
 }
 .primary:hover {
   background: var(--accent);
-  color: #161715;
+  color: var(--canvas);
 }
 .hero-foot {
   max-width: 61ch;
   margin-top: 22px;
-  font-size: 12px;
-  color: var(--secondary);
+  font-size: 13px;
+  color: var(--muted);
 }
 .profile-tile {
   grid-column: span 5;
@@ -266,13 +266,8 @@ h1 em {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  color: var(--secondary);
-}
-.location svg,
-.text-link svg,
-.contact-email svg {
-  color: var(--accent);
+  font-size: 13px;
+  color: var(--muted);
 }
 .section {
   margin-top: 46px;
@@ -296,9 +291,9 @@ h2 {
   align-items: baseline;
 }
 .section-heading h2 span {
-  color: var(--accent);
-  font: 13px/1 ui-monospace, Consolas, monospace;
-  letter-spacing: .06em;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: .04em;
 }
 .web-grid {
   display: grid;
@@ -313,7 +308,7 @@ h2 {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: inset 0 1px rgb(232 245 255 / 8%);
+  box-shadow: inset 0 1px rgb(244 241 235 / 8%);
 }
 .work-grid > .tile {
   grid-column: span 6;
@@ -326,7 +321,7 @@ h2 {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #10151a;
+  background: var(--canvas);
 }
 .media-content {
   display: block;
@@ -350,7 +345,7 @@ h2 {
   font-size: clamp(25px, 2.35vw, 34px);
 }
 .project-context {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .gameplay-preview video {
@@ -370,7 +365,7 @@ h2 {
   flex-wrap: wrap;
   gap: 0 18px;
   padding: 2px 20px 12px;
-  color: var(--secondary);
+  color: var(--muted);
   font-size: 13px;
   border-bottom: 1px solid var(--line);
 }
@@ -379,9 +374,9 @@ h2 {
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  color: var(--accent);
+  color: var(--text);
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
 }
 .gameplay-preview button:focus-visible {
   outline: 2px solid var(--accent);
@@ -399,7 +394,7 @@ h2 {
 .project-summary {
   font-size: 15px;
   margin: 12px 0;
-  max-width: 62ch;
+  max-width: 58ch;
 }
 .hero-summary,
 .project-summary,
@@ -419,11 +414,9 @@ h2 {
   border: 1px solid var(--line);
   padding: 3px 8px;
   border-radius: 5px;
-  font:
-    11px/1.5 ui-monospace,
-    Consolas,
-    monospace;
-  color: var(--secondary);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
 }
 .project-links {
   margin-top: auto;
@@ -440,7 +433,7 @@ summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: 15px;
   min-height: 44px;
   list-style: none;
 }
@@ -453,7 +446,7 @@ summary svg {
 }
 details[open] > summary svg {
   transform: rotate(180deg);
-  color: var(--accent);
+  color: var(--text);
 }
 .notes-body {
   background: rgb(128 128 128 / 7%);
@@ -463,13 +456,15 @@ details[open] > summary svg {
 }
 .engineering-notes,
 .responsibilities {
+  max-width: 58ch;
+  line-height: 1.55;
   list-style: disc;
   padding-left: 18px;
-  font-size: 14px;
+  font-size: 15px;
 }
 .contribution {
   margin: 4px 0 10px;
-  font-size: 14px;
+  font-size: 15px;
 }
 .project-body > .contribution {
   max-width: 58ch;
@@ -485,7 +480,7 @@ details[open] > summary svg {
   grid-column: span 4;
 }
 .secondary-project .media-viewport {
-  background-image: linear-gradient(#26313a66 1px, transparent 1px), linear-gradient(90deg, #26313a66 1px, transparent 1px);
+  background-image: linear-gradient(#34343466 1px, transparent 1px), linear-gradient(90deg, #34343466 1px, transparent 1px);
   background-size: 24px 24px;
 }
 .secondary-project .project-summary {
@@ -513,9 +508,6 @@ details[open] > summary svg {
 }
 .preview-toggle {
   cursor: pointer;
-}
-.preview-toggle:hover {
-  color: var(--accent);
 }
 .website-preview-dialog {
   width: min(680px, 100% - 24px);
@@ -553,14 +545,12 @@ details[open] > summary svg {
   padding: 28px 0 0;
 }
 .about-copy {
-  max-width: 54ch;
-  line-height: 1.65;
+  max-width: 55ch;
+  line-height: 1.6;
 }
 .about-copy p:first-child {
   color: var(--text);
-  font:
-    21px/1.4 Georgia,
-    serif;
+  font-size: 18px;
 }
 .about-copy p + p,
 .education,
@@ -571,7 +561,7 @@ details[open] > summary svg {
 .experience-entry {
   padding-top: 12px;
   border-top: 1px solid var(--line);
-  font-size: 14px;
+  font-size: 15px;
 }
 .education p + p,
 .experience-entry p {
@@ -582,7 +572,7 @@ details[open] > summary svg {
   padding-top: 0;
 }
 .experience-list .experience-dates {
-  color: var(--accent);
+  color: var(--muted);
 }
 .experience-entry h3 {
   font-size: 21px;
@@ -595,20 +585,20 @@ details[open] > summary svg {
 .contact {
   align-items: flex-end;
   padding: clamp(24px, 3.4vw, 50px);
-  background: #182029;
+  background: var(--surface);
 }
 .contact h2 {
   margin-bottom: 6px;
 }
 .contact-email {
-  color: var(--accent);
+  color: var(--text);
   font-size: clamp(20px, 2.5vw, 34px);
   letter-spacing: -0.04em;
 }
 .site-footer {
   min-height: 84px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 @media (hover: hover) {
   .project,
@@ -619,7 +609,7 @@ details[open] > summary svg {
   }
   .project:hover,
   .secondary-project:focus-within {
-    border-color: #536574;
+    border-color: #494846;
   }
 }
 @media (max-width: 960px) {
@@ -721,8 +711,23 @@ details[open] > summary svg {
     min-height: 68px;
   }
 }
-.project.tile:focus-within {
-  border-color: var(--accent);
+:is(a, button, summary):is(:hover, :focus-visible, :active):not(.primary, .skip-link),
+summary:is(:hover, :focus-visible) svg {
+  color: var(--accent);
+}
+.stagecraft .media-viewport,
+.jipuk .media-viewport {
+  padding: 5px;
+  background: var(--canvas);
+}
+:is(.stagecraft, .jipuk) .media-content {
+  border-radius: 4px;
+  filter: brightness(0.92) contrast(1.02);
+}
+@media (hover: hover) {
+  :is(.stagecraft, .jipuk):hover .media-content {
+    filter: brightness(1) contrast(1);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal].awaiting-entry:not(:focus-within) {
@@ -765,11 +770,14 @@ details[open] > summary svg {
       border-radius: inherit;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(310px circle at var(--mx) var(--my), rgb(177 221 245 / 5%), transparent);
+      padding: 1px;
+      mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      mask-composite: exclude;
+      background: radial-gradient(310px circle at var(--mx) var(--my), var(--accent), transparent);
       transition: opacity 180ms ease;
     }
     .project:hover::after {
-      opacity: 1;
+      opacity: 0.32;
     }
   }
   @media (hover: hover) and (min-width: 681px) {
@@ -791,7 +799,8 @@ details[open] > summary svg {
       rotate: -13deg;
     }
     .media-viewport > .media-content {
-      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 420ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .media-viewport:hover > .media-content {
       transform: scale(1.02);

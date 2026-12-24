@@ -37,6 +37,46 @@ try {
     assert.equal(portrait[3], "cover");
     const cards = page.locator("#projects article");
     assert.equal(await cards.count(), 5);
+    await page.evaluate(() => document.fonts.ready);
+    const checkTypography = async (resting = false) => {
+      const result = await page.evaluate(rest => {
+        const issues = [];
+        let minimum = Infinity;
+        for (const el of document.querySelectorAll("body *")) {
+          if (!el.getClientRects().length || !el.checkVisibility()) continue;
+          const style = getComputedStyle(el);
+          const text = [...el.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
+          if (text) {
+            const px = parseFloat(style.fontSize);
+            minimum = Math.min(minimum, px);
+            if (px < 13 || (el.matches(".project-summary,.contribution,.engineering-notes li,.responsibilities li,#about p") && px < 15))
+              issues.push([el.outerHTML.slice(0,80),px]);
+            if (!el.matches("h1 em") && !/geist/i.test(style.fontFamily)) issues.push([el.tagName,style.fontFamily]);
+          }
+          if (rest) {
+            const colors = el instanceof SVGElement ? [style.stroke,style.fill] : [style.color];
+            for (const color of colors) {
+              if (!color.startsWith("rgb")) continue;
+              const [r,g,b] = color.match(/[0-9]+/g).map(Number);
+              if (b > r + 3 || g > r + 3 || r - b > 14) issues.push([el.tagName,color]);
+            }
+          }
+        }
+        return {minimum,issues};
+      }, resting);
+      assert.deepEqual(result.issues, []);
+      assert.ok(result.minimum >= 13 && Number.isFinite(result.minimum));
+      if (resting) console.log("Minimum text size", result.minimum);
+    };
+    await checkTypography(true);
+    assert.ok(await page.evaluate(() => [...document.fonts].some(f => /geist/i.test(f.family) && f.status === "loaded")));
+    for (const selector of ["h1","h1 em","h2","h3",".contact-email"]) {
+      assert.ok(await page.locator(selector).evaluateAll(nodes => nodes.length && nodes.every(el =>
+        getComputedStyle(el).color === "rgb(244, 241, 235)")), selector);
+    }
+    const matte = page.locator(".stagecraft img, .jipuk img");
+    assert.deepEqual(await matte.evaluateAll(images => images.map(img => getComputedStyle(img).filter)),
+      Array(2).fill("brightness(0.92) contrast(1.02)"));
     const copy = await page.locator("body").innerText();
     assert.doesNotMatch(await page.content(), /tethyn|stub|KFC|Nokia|earlier roles|event usher|warehouse operations/i);
     const web = page.locator("#projects + #web-builds");
@@ -61,7 +101,7 @@ try {
     const demo = cards.first().getByRole("link", {name: /Live demo/});
     assert.ok(await demo.isVisible());
     assert.equal(await demo.getAttribute("href"), "https://spark-hacks-26-project-stage-craft.vercel.app/");
-    assert.match(await cards.nth(2).locator(".contribution").innerText(), /led Castward.*about 80%.*three rounds of user studies/);
+    assert.match(await cards.nth(2).locator(".contribution").innerText(), /led a four-person team.*about 80% of the core JavaScript.*three rounds of user studies/);
     if (phase >= 2) {
       assert.doesNotMatch(copy, /Nokia|Game Boy|Nintendo DS|\bWii\b|product direction|AI-assisted engineering workflows|ART151|future goal|in test mode/i);
       for (const line of ["Software Engineer","TypeScript, Next.js, Python, Java, C++","BS CS May 2027 · Seeking 2027 New-Grad SWE Roles"]) {
@@ -107,6 +147,7 @@ try {
         assert.equal(await link.locator("svg").getAttribute("aria-hidden"), "true");
       }
       async function checkControls() {
+        await checkTypography();
         const small = await page.locator(":is(header,#projects,#web-builds) :is(a,button,summary):visible").evaluateAll(nodes =>
           nodes.filter(el => {
             const {width,height} = el.getBoundingClientRect();
@@ -152,8 +193,8 @@ try {
       return report.violations.flatMap(rule => rule.nodes.map(node => [node.target, node.failureSummary]));
     });
     assert.deepEqual(contrast, []);
-    // Axe cannot resolve gradients. Bound the brightest dot, notes and sheen
-    // composites with a lighter slate, and test every rendered text color.
+    // Use an upper bound for the brightest hero dot and notes surface
+    // where axe cannot determine the background behind each glyph.
     const minimum = await page.evaluate(() => {
       function luminance(rgb) {
         const channels = rgb.map(n => n / 255).map(v =>
@@ -166,7 +207,7 @@ try {
           node.nodeType === Node.TEXT_NODE && node.textContent.trim())
       ).map(el => {
         const style = getComputedStyle(el);
-        const bg = el.matches(".primary,.skip-link") ? rgb(style.backgroundColor) : [43,51,58];
+        const bg = el.matches(".primary,.skip-link") ? rgb(style.backgroundColor) : [39,39,39];
         const a = luminance(rgb(style.color)) + 0.05;
         const b = luminance(bg) + 0.05;
         return Math.max(a,b) / Math.min(a,b);
@@ -177,6 +218,10 @@ try {
     assert.ok(Number.isFinite(minimum) && minimum >= 4.5);
     const first = cards.first();
     if (!mobile) {
+      for (const image of await matte.all()) {
+        await image.hover();
+        await page.waitForFunction(img => getComputedStyle(img).filter === "brightness(1) contrast(1)", await image.elementHandle());
+      }
       const frame = first.locator(".media-viewport");
       await frame.hover();
       await page.waitForTimeout(500);

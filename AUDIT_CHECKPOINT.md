@@ -121,3 +121,31 @@ Changed files
 - AUDIT_CHECKPOINT.md
 - scripts/audit.mjs
 - src/content/projects.js
+
+## M5 Neutral palette, typography and project copy
+
+- [x] Use locally served Geist, warm ivory type, neutral diagrams and one copper interaction token.
+- [x] Frame the StageCraft and Digital Letter images and check idle and hover brightness.
+- [x] Verify the existing StageCraft demo URL, accessible label and target size. Clarify the Castward team size, JavaScript share and study rounds using the owner's account.
+- [x] Capture and review final-1280.png and final-390.png from the local production build.
+
+The production checks covered 1280×937, 390×844 and 375×667. Minimum visible font size was 13px. The first two desktop cards measured 916.08px each. Axe reported zero color contrast violations and the conservative text contrast estimate was at least 5.07 to 1. No resting cyan text or vector strokes were detected.
+
+- npm run lint && npm run build — exit 0
+- node scripts/audit.mjs — exit 0
+- Playwright screenshot capture — exit 0
+
+Changed files
+
+- AUDIT_CHECKPOINT.md
+- package-lock.json
+- package.json
+- scripts/audit.mjs
+- src/app/_components/project-illustration.js
+- src/app/_components/project-sections.js
+- src/app/_components/site-chrome.js
+- src/app/globals.css
+- src/app/icon.svg
+- src/app/layout.js
+- src/app/opengraph-image.js
+- src/content/projects.js

@@ -18,7 +18,7 @@ export function SiteHeader() {
           height="32"
           aria-hidden="true"
         >
-          <circle cx="20" cy="20" r="10.5" fill="var(--accent)" />
+          <circle cx="20" cy="20" r="10.5" fill="currentColor" />
           <g className="saturn-orbit-scroll">
             <g className="saturn-orbit-gesture">
               <g transform="rotate(-24 20 20)">
@@ -34,7 +34,7 @@ export function SiteHeader() {
                   rx="17"
                   ry="5.5"
                   fill="none"
-                  stroke="var(--accent)"
+                  stroke="currentColor"
                   strokeWidth="1.9"
                 />
               </g>

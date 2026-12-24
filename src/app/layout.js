@@ -1,3 +1,4 @@
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { profile } from "@/content/profile";
 
@@ -25,7 +26,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={GeistSans.variable}>
       <body>{children}</body>
     </html>
   );

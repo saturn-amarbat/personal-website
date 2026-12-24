@@ -55,7 +55,7 @@ export const projects = {
     {
       id: "castward",
       title: "Castward",
-      contribution: "I led Castward and built about 80% of the app. I used feedback from three rounds of user studies to refine run scheduling and post-run reflections.",
+      contribution: "I led a four-person team, wrote about 80% of the core JavaScript, and ran three rounds of user studies.",
       category: "Mobile web / Product design",
       context: "Browser-based running planner prototype",
       summary:

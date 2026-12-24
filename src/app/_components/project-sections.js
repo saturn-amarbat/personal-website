@@ -115,7 +115,7 @@ export function WebBuilds() {
         {projects.web.map((project) => {
           const poster = "/media/" + project.id + ".webp";
           return (
-            <article className="project tile" key={project.id} aria-labelledby={project.id} data-reveal="block">
+            <article className={`project tile ${project.id}`} key={project.id} aria-labelledby={project.id} data-reveal="block">
               <div className="media-viewport">
                 <Image className="media-content" src={poster} width={480} height={270}
                   alt={project.id === "jipuk" ? "Black envelope with a dark wax seal" : "Detailing packages and pricing"}
