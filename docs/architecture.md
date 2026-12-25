@@ -17,4 +17,4 @@ The Next.js 16 App Router serves a single portfolio page. [`src/app/page.js`](..
 
 ## Accessibility
 
-The page uses a skip link, named navigation, semantic landmarks and headings, visible keyboard focus, meaningful image alternatives, and native `details` disclosures for engineering notes. Native dialogs support keyboard activation, Escape, and focus return. Reduced motion disables automatic previews and smooth scrolling.
+The page uses a skip link, named navigation, semantic landmarks and headings, visible keyboard focus, meaningful image alternatives, and native `details` disclosures for engineering notes. Native dialogs support keyboard activation, Escape, and focus return. On phones the wordmark scrolls out of view, leaving navigation pinned. Inline preview widths scale with the small viewport height to keep the full poster visible. Only the expand control opens the dialog. Reduced motion disables automatic previews, smooth scrolling, card movement and illustration transitions.

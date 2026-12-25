@@ -23,7 +23,7 @@ export function SiteHeader() {
       frame = null;
       const range = root.scrollHeight - root.clientHeight;
       const progress = range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0;
-      const edge = header.current.offsetHeight + 18;
+      const edge = header.current.getBoundingClientRect().bottom + 18;
       const atEnd = range > 0 && scrollY >= range - 1;
       const active = sections.findLast(el => el.getBoundingClientRect().top <= edge);
       // Two destinations can share a row or the same scroll limit.

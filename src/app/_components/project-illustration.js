@@ -4,10 +4,10 @@ function Forecast() {
   return (
     <>
       <CloudSun x={52} y={30} width={66} height={66} strokeWidth={1} />
-      <Wind x={254} y={44} width={46} height={46} strokeWidth={1} />
+      <Wind className="forecast-wind" x={254} y={44} width={46} height={46} strokeWidth={1} />
       <path d="M12 120 Q64 114 104 96 T204 90 T348 88" stroke="var(--ink)" strokeWidth={2}/>
       <path d="M12 134 Q98 112 158 124 T348 106" strokeDasharray="4 5"/>
-      <circle cx={152} cy={84} r={5} fill="var(--ink)" />
+      <circle className="forecast-point" cx={152} cy={84} r={5} fill="var(--ink)" />
     </>
   );
 }
@@ -19,9 +19,10 @@ function Board() {
         <path d="M0 0h24v24H0zM24 24h24v24H24z" fill="#404145" stroke="none"/>
       </pattern>
       <rect width={192} height={192} fill="url(#squares)" />
-      {[[12,60],[36,36],[84,84],[84,36],[132,36],[108,108],[60,156],[108,156],[156,108]].map(([x,y]) => (
+      {[[12,60],[36,36],[84,84],[84,36],[132,36],[60,156],[108,156],[156,108]].map(([x,y]) => (
         <circle key={x + "-" + y} cx={x} cy={y} r={9} fill={y < 100 ? "#88898b" : "var(--ink)"} stroke="#101111" strokeWidth={2}/>
       ))}
+      <circle className="checker" cx={108} cy={108} r={9} fill="var(--ink)" stroke="#101111" strokeWidth={2}/>
       <path d="M108 108L60 60" stroke="var(--ink)" strokeDasharray="4 4" strokeWidth={2}/>
     </g>
   );
@@ -38,7 +39,7 @@ function Candles() {
         return (
           <g key={i} transform={"translate(" + (30+i*20) + " " + top + ")"} stroke={y < prev ? "var(--ink)" : "#999a9d"}>
             <path d={"M0 -8V" + (height+8)} />
-            <rect x={-5} width={10} height={height} fill={y < prev ? "var(--ink)" : "#303134"} />
+            <rect className="candle" style={{ "--step": i }} x={-5} width={10} height={height} fill={y < prev ? "var(--ink)" : "#303134"} />
           </g>
         );
       })}

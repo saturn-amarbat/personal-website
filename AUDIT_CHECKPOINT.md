@@ -275,3 +275,26 @@ Changed files
 - src/app/layout.js
 - src/content/profile.js
 - src/content/projects.js
+
+## M10 Card motion and compact phone previews
+
+- [x] Set all five section headings and their indices to warm white. Keep copper project titles, navigation feedback and actions.
+- [x] Add a 5px hover lift, a highlighted edge and small movements in the forecast, checker and chart illustrations. Preserve keyboard feedback and reduced motion.
+- [x] Size all five phone previews against available screen height, keep the full poster in view and reserve enlargement for the expand control. Let the wordmark scroll away on narrow screens.
+- [x] Visually review desktop, portrait and landscape captures. Adjust landscape dialog width and the 667px web card layout, then capture the final build again.
+
+Inline previews measured 148px at 375×667 and 186px at 390×844, rounded to the nearest pixel. Timed playback began at 5.011 and 5.008 seconds respectively. Both featured cards measured 882.20px tall on desktop. The minimum measured text contrast was 5.85 to 1. All viewport audits passed with no console or network errors.
+
+- npm run lint && npm run build && node scripts/audit.mjs — exit 0 at 1280×937, 390×844 and 375×667
+- Playwright screenshot and geometry checks — exit 0 at 320×568, 375×667, 390×844, 667×375, 844×390 and 1280×937
+- git diff --check — exit 0
+
+Changed files
+
+- AUDIT_CHECKPOINT.md
+- docs/architecture.md
+- scripts/audit.mjs
+- src/app/_components/project-illustration.js
+- src/app/_components/project-preview.js
+- src/app/_components/site-chrome.js
+- src/app/globals.css

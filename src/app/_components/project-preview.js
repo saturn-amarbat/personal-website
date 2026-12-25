@@ -95,7 +95,7 @@ export function ProjectPreview({ id, title, preview }) {
       >
         <span>
           {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-          {failed ? "Unavailable" : playing ? "Pause" : "Preview"}
+          <span className="clip-label">{failed ? "Unavailable" : playing ? "Pause" : "Preview"}</span>
         </span>
       </button>
       <MediaDialog id={id} title={title + " preview"} label={"Enlarge " + title + " preview"}

@@ -66,7 +66,7 @@ try {
                 style.fontOpticalSizing !== "auto")) issues.push("Hero type");
           }
           if (rest && el.matches("h2,h2 span,.project h3,.positioning")) {
-            const color = "rgb(212, 155, 114)";
+            const color = el.matches("h2,h2 span") ? "rgb(244, 241, 235)" : "rgb(212, 155, 114)";
             if (style.color !== color) issues.push([el.textContent,style.color]);
           }
         }
@@ -209,6 +209,11 @@ try {
         "/media/stagecraft-home.webp", "/media/tempo-menu.webp", "/media/jipuk.webp",
         "/media/st-detailing.webp", "/media/tethyn.webp",
       ]);
+      if (mobile) {
+        const sizes = await frames.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().height));
+        console.log("Inline heights", sizes);
+        assert.ok(sizes.every(h => h > 100 && h <= height * 0.23));
+      }
       for (const [i,frame] of (await frames.all()).entries()) {
         await page.mouse.move(0,0);
         await frame.evaluate(el => {
@@ -218,6 +223,7 @@ try {
             el.dataset.startMs = String(performance.now() - start);
           }, {once:true});
         });
+        assert.equal(await page.locator("dialog[open]").count(), 0);
         const clip = frame.locator(".inline-clip");
         const toggle = frame.locator(".clip-toggle");
         const waitPlaying = async () => page.waitForFunction(v => v.muted && !v.paused && v.currentTime > 0,
@@ -237,6 +243,11 @@ try {
           await toggle.hover();
         }
         await waitPlaying();
+        if (mobile) {
+          assert.ok(await page.locator(".site-header").evaluate(el => el.getBoundingClientRect().bottom <= 52));
+          assert.equal(await page.locator("dialog[open]").count(), 0);
+          assert.equal(await page.evaluate(() => document.fullscreenElement), null);
+        }
         await checkEdges();
         if (mobile) {
           await page.evaluate(() => scrollTo({top:0,behavior:"instant"}));
@@ -325,6 +336,13 @@ try {
     }
     async function checkDepth(reduced) {
       const transformY = el => new DOMMatrix(getComputedStyle(el).transform).m42;
+      for (const selector of [".forecast-wind", ".checker", ".candle"]) {
+        const item = page.locator(selector).first();
+        await page.locator(".secondary-project").filter({has: page.locator(selector)}).locator(".media-viewport").hover();
+        await page.waitForTimeout(500);
+        const moved = await item.evaluate(el => getComputedStyle(el).transform !== "none");
+        assert.equal(moved, !reduced, selector);
+      }
       for (const control of [page.locator(".primary"), demo, first.locator("summary"), first.locator(".clip-toggle"), page.locator(".contact-email"), page.locator("#contact a[aria-label^=GitHub]")]) {
         const key = await control.evaluateHandle(el => el.querySelector("span") || el);
         const slab = control.locator("xpath=ancestor::*[self::article or @id='contact' or contains(@class,'introduction')][1]");
@@ -332,13 +350,13 @@ try {
         await control.evaluate(el => el.scrollIntoView({block:"center",behavior:"instant"}));
         await control.hover();
         await page.waitForTimeout(320);
-        assert.equal(await slab.evaluate(transformY), reduced ? 0 : -2);
+        assert.equal(await slab.evaluate(transformY), reduced ? 0 : -5);
         assert.equal(await key.evaluate(transformY), reduced ? 0 : -1);
         assert.match(await key.evaluate(el => getComputedStyle(el).boxShadow), /0px 3px 0px/);
         await page.mouse.down();
         await page.waitForTimeout(100);
         assert.equal(await key.evaluate(transformY), reduced ? 0 : 2);
-        assert.equal(await slab.evaluate(transformY), reduced ? 0 : -2);
+        assert.equal(await slab.evaluate(transformY), reduced ? 0 : -5);
         assert.match(await key.evaluate(el => getComputedStyle(el).boxShadow), /0px 1px 0px/);
         await page.mouse.move(0,0);
         await page.mouse.up();
@@ -374,7 +392,7 @@ try {
       assert.ok(Math.abs(state.progress-state.expected) < 0.001);
       assert.equal(state.text,"rgb(212, 155, 114)");
       assert.equal(state.color,state.text);
-      assert.equal(state.heading,state.text);
+      assert.equal(state.heading,"rgb(244, 241, 235)");
       assert.ok(state.inactive.every(color => color === "rgb(201, 175, 157)"));
       await checkEdges();
     }
