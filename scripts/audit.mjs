@@ -40,10 +40,6 @@ try {
     await page.evaluate(() => document.fonts.ready);
     const checkTypography = async (resting = false) => {
       const result = await page.evaluate(rest => {
-        const productFonts = {
-          stagecraft: "Playfair Display", "trials-of-tempo-mobile": "Rajdhani",
-          castward: "Inter", "st-detailing": "Inter", jipuk: "Cinzel", tethyn: "Arial",
-        };
         const issues = [];
         let minimum = Infinity;
         for (const el of document.querySelectorAll("body *")) {
@@ -56,8 +52,10 @@ try {
             if (px < 13 || (el.matches(".project-summary,.contribution,.engineering-notes li,.responsibilities li,#about p") && px < 15))
               issues.push([el.outerHTML.slice(0,80),px]);
             const mono = el.matches("h2 span,.tags li,.eyebrow,.experience-dates");
-            const family = productFonts[el.id] ??
-              (el.matches("h1 em") ? "Newsreader" : mono ? "IBM Plex Mono" : "IBM Plex Sans");
+            const family = el.matches("h1 em") ? "Newsreader" : mono ? "IBM Plex Mono" : "IBM Plex Sans";
+            if (el.matches(".project h3") && (style.fontWeight !== "600" || style.fontStyle !== "normal" ||
+                style.textTransform !== "none" || Math.abs(parseFloat(style.letterSpacing) / px + 0.02) > 0.001))
+              issues.push([el.textContent,style.fontWeight,style.letterSpacing]);
             if (!style.fontFamily.includes(family) || Number(style.fontWeight) > 600)
               issues.push([el.tagName,style.fontFamily,style.fontWeight]);
             if (mono && (parseFloat(style.letterSpacing) < px * 0.02 - 0.001 ||
@@ -78,7 +76,7 @@ try {
     };
     await checkTypography(true);
     const loaded = await page.evaluate(() => [...document.fonts].filter(f => f.status === "loaded").map(f => f.family));
-    for (const name of ["IBM Plex Mono","IBM Plex Sans","Newsreader","Playfair Display","Rajdhani","Inter","Cinzel"]) {
+    for (const name of ["IBM Plex Mono","IBM Plex Sans","Newsreader"]) {
       assert.ok(loaded.some(f => f.includes(name) && !f.includes("Fallback")), name);
     }
     assert.equal(await page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(14, 15, 17)");
@@ -103,9 +101,37 @@ try {
         const channels = value.match(/[0-9]+/g).map(Number);
         return Math.max(...channels) - Math.min(...channels) <= 14;
       }))));
-    assert.doesNotMatch(await page.locator("#projects").innerHTML(), /tethyn/i);
+    assert.equal(await page.locator("h1 em").textContent(), "Amarbat");
+    assert.deepEqual(await page.locator(".project h3").allTextContents(), [
+      "StageCraft", "Trials of Tempo Mobile", "Castward", "Checkers2088", "Trade Ops",
+      "Digital Letter Website", "ST Detailing", "TETHYN",
+    ]);
+    const outsideWeb = await page.locator(".site-shell").evaluate(shell => {
+      const copy = shell.cloneNode(true);
+      copy.querySelector("#web-builds").remove();
+      return copy.outerHTML;
+    });
+    assert.doesNotMatch(outsideWeb, /tethyn/i);
     assert.equal(await page.locator('#web-builds .tethyn a[href="https://tethynmusic.com/"]').count(), 1);
-    assert.ok(await page.locator(".primary").evaluate(el => getComputedStyle(el).backgroundImage.includes("rgb(212, 155, 114)")));
+    const keyStyles = await page.locator(".button:visible,.text-link:visible,summary:visible,.clip-toggle:visible > span").evaluateAll(keys =>
+      keys.map(key => {
+        const style = getComputedStyle(key);
+        return {
+          primary: key.matches(".primary"), gradient: style.backgroundImage,
+          lip: style.borderBottom, rim: style.borderTop, shadow: style.boxShadow,
+        };
+      }));
+    assert.equal(keyStyles.filter(key => key.primary).length, 1);
+    for (const key of keyStyles) {
+      assert.equal(key.gradient, key.primary
+        ? "linear-gradient(rgb(227, 173, 132) 0%, rgb(198, 135, 89) 100%)"
+        : "linear-gradient(rgb(42, 45, 51) 0%, rgb(27, 29, 34) 100%)");
+      assert.equal(key.lip, key.primary ? "4px solid rgb(110, 65, 33)" : "4px solid rgb(6, 7, 8)");
+      assert.equal(key.rim, key.primary ? "1px solid rgb(138, 86, 50)" : "1px solid rgba(255, 255, 255, 0.14)");
+      assert.match(key.shadow, /0px 1px 0px 0px inset/);
+      assert.match(key.shadow, key.primary ? /0px 6px 14px/ : /0px 6px 12px/);
+    }
+    console.log("Raised controls", keyStyles.length);
     assert.ok(await page.locator("#contact").evaluate(el => {
       const size = selector => parseFloat(getComputedStyle(el.querySelector(selector)).fontSize);
       const actions = el.querySelectorAll("a");
@@ -153,7 +179,8 @@ try {
         const box = await item.boundingBox();
         assert.ok(await item.isVisible() && box.y >= 0 && box.y + box.height <= 800, line);
       }
-      assert.ok((await page.locator("#about").innerText()).split(/\s+/).length <= 60);
+      assert.equal(await page.locator("#about .about-copy").innerText(),
+        "I got into computer science by wanting to know why software breaks under pressure, not just how to make a demo work. Depending on the problem, that pulls me into PostgreSQL concurrency, hybrid AI search, TCP servers, or mobile audio timing. I like owning a feature from the low-level constraints up to the interface people actually use, then testing it until real users stop tripping over it.");
       assert.deepEqual((await cards.locator(".project-name h3").allTextContents()).slice(0,3),["StageCraft","Trials of Tempo Mobile","Castward"]);
       assert.doesNotMatch(await cards.nth(2).textContent(), /react/i);
       assert.deepEqual(await cards.nth(2).locator(".tags li").allTextContents(), ["Vanilla JS","HTML5","CSS3","Open-Meteo API","NWS API","Playwright"]);
@@ -167,7 +194,7 @@ try {
       if (!mobile || phase < 3) return;
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(await page.evaluate(() =>
-        [...document.querySelectorAll("body *")].filter(el => el.getBoundingClientRect().right > innerWidth)
+        [...document.querySelectorAll("body *")].filter(el => el.getBoundingClientRect().right > innerWidth || el.getBoundingClientRect().left < 0)
           .map(el => el.outerHTML.slice(0,80))), []);
     };
     await checkEdges();
@@ -313,8 +340,8 @@ try {
           surface = surface.parentElement;
         }
         let bg = channels(getComputedStyle(surface).backgroundColor);
-        if (el.matches(".primary")) bg = [212,155,114];
-        else if (el.matches(".clip-toggle span, .text-link:not(.secondary-link)")) bg = [40,42,45];
+        if (el.matches(".primary")) bg = [198,135,89];
+        else if (el.closest(".clip-toggle span, .text-link, summary")) bg = [42,45,51];
         else if (el.closest(".project,.hero,.background-grid,.contact")) bg = [25,27,30];
         const fg = channels(getComputedStyle(el).color);
         const alpha = fg[3] ?? 1;
@@ -343,7 +370,11 @@ try {
         const moved = await item.evaluate(el => getComputedStyle(el).transform !== "none");
         assert.equal(moved, !reduced, selector);
       }
-      for (const control of [page.locator(".primary"), demo, first.locator("summary"), first.locator(".clip-toggle"), page.locator(".contact-email"), page.locator("#contact a[aria-label^=GitHub]")]) {
+      for (const control of [
+        page.locator(".primary"), page.locator(".hero-actions .text-link"), demo,
+        first.locator(".secondary-link"), first.locator("summary"), first.locator(".clip-toggle"),
+        first.locator(".enlarge"), page.locator(".contact-email"), page.locator("#contact a[aria-label^=GitHub]"),
+      ]) {
         const key = await control.evaluateHandle(el => el.querySelector("span") || el);
         const slab = control.locator("xpath=ancestor::*[self::article or @id='contact' or contains(@class,'introduction')][1]");
         await page.mouse.move(0,0);
@@ -352,12 +383,28 @@ try {
         await page.waitForTimeout(320);
         assert.equal(await slab.evaluate(transformY), reduced ? 0 : -5);
         assert.equal(await key.evaluate(transformY), reduced ? 0 : -1);
-        assert.match(await key.evaluate(el => getComputedStyle(el).boxShadow), /0px 3px 0px/);
+        const primary = await key.evaluate(el => el.matches(".primary"));
+        const hover = await key.evaluate(el => {
+          const css = getComputedStyle(el);
+          return [css.borderBottom, css.borderTopColor, css.backgroundImage];
+        });
+        assert.equal(hover[0], primary ? "4px solid rgb(110, 65, 33)" : "4px solid rgb(6, 7, 8)");
+        if (primary) assert.match(hover[2], /rgb\(239, 186, 145\)/);
+        else assert.equal(hover[1], "rgba(212, 155, 114, 0.55)");
+        const before = await slab.boundingBox();
         await page.mouse.down();
         await page.waitForTimeout(100);
-        assert.equal(await key.evaluate(transformY), reduced ? 0 : 2);
+        assert.equal(await key.evaluate(transformY), reduced ? 0 : 3);
         assert.equal(await slab.evaluate(transformY), reduced ? 0 : -5);
-        assert.match(await key.evaluate(el => getComputedStyle(el).boxShadow), /0px 1px 0px/);
+        const press = await key.evaluate(el => {
+          const css = getComputedStyle(el);
+          return [css.borderBottomWidth, css.marginBottom, css.boxShadow];
+        });
+        assert.deepEqual(press.slice(0,2), ["1px","3px"]);
+        assert.match(press[2], primary ? /0px 1px 2px 0px inset/ : /0px 2px 4px 0px inset/);
+        assert.deepEqual(await slab.boundingBox(), before, "Press shifted the card");
+        const hit = await control.boundingBox();
+        assert.ok(hit.width >= 44 && hit.height >= 44);
         await page.mouse.move(0,0);
         await page.mouse.up();
         await key.dispose();

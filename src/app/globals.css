@@ -219,25 +219,30 @@ h1 em {
 .hero-actions { margin-top: 28px; }
 /* Preview thumbnails have a full-frame hit area with a smaller visible key. */
 .button, .text-link, summary, .clip-toggle > span {
-  --lip: #08090a;
-  --depth: 3px;
+  /* Pressing turns 3px of the lip into margin, keeping the row height fixed. */
+  min-height: 47px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   padding: 8px 14px;
-  border: 1px solid rgb(255 255 255 / 17%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 4px solid #060708;
   border-radius: 11px;
-  background: linear-gradient(#282a2d, #1c1e21);
+  background: linear-gradient(180deg, #2a2d33 0%, #1b1d22 100%);
   color: var(--ink);
   font-size: 14px;
   font-weight: 500;
-  box-shadow: 0 var(--depth) 0 var(--lip), inset 0 1px 0 rgb(255 255 255 / 12%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20),
+              0 0 0 1px rgba(0, 0, 0, 0.65),
+              0 6px 12px rgba(0, 0, 0, 0.5);
 }
 .primary {
-  --lip: #855836;
-  background: linear-gradient(#e4b28e, var(--accent));
-  border-color: var(--accent);
+  background: linear-gradient(180deg, #e3ad84 0%, #c68759 100%);
+  border: 1px solid #8a5632;
+  border-bottom: 4px solid #6e4121;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45),
+              0 6px 14px rgba(0, 0, 0, 0.45);
   color: var(--canvas);
   font-weight: 600;
   padding-inline: 18px;
@@ -249,7 +254,6 @@ h1 em {
   border-radius: 24px;
 }
 .secondary-link, summary {
-  background: transparent;
   color: var(--secondary);
 }
 :is(.button, .text-link, summary):focus-visible,
@@ -262,13 +266,12 @@ h1 em {
     --floor: 0 22px 40px rgb(0 0 0 / 52%);
     border-color: rgb(212 155 114 / 52%);
   }
-  :is(.button, .text-link, summary):hover, .clip-toggle:hover > span {
-    border-color: var(--accent);
-  }
   .primary:hover {
-    background: linear-gradient(#edbf9d, #dea47b);
+    background: linear-gradient(180deg, #efba91 0%, #d49364 100%);
   }
   :is(.text-link, summary):hover, .clip-toggle:hover > span {
+    border-color: rgba(212, 155, 114, 0.55);
+    border-bottom-color: #060708;
     color: var(--accent);
   }
 }
@@ -282,8 +285,14 @@ h1 em {
   }
 }
 :is(.button, .text-link, summary):active, .clip-toggle:active > span {
-  --depth: 1px;
-  border-color: var(--secondary);
+  min-height: 44px;
+  border-bottom-width: 1px;
+  margin-bottom: 3px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+.primary:active {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25),
+              0 1px 3px rgba(0, 0, 0, 0.4);
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero > .tile, .project, .background-grid section, .contact {
@@ -313,7 +322,7 @@ h1 em {
     }
   }
   :is(.button, .text-link, summary):active, .clip-toggle:active > span {
-    transform: translateY(2px);
+    transform: translateY(3px);
     transition-duration: 60ms;
   }
 }
@@ -359,31 +368,6 @@ h1 em {
 h3 { font-size: clamp(24px, 2.1vw, 32px); }
 .work-grid > .tile h3 { font-size: clamp(25px, 2.45vw, 34px); }
 .project h3 { color: var(--accent); }
-#stagecraft {
-  font-family: var(--font-stagecraft), serif;
-  letter-spacing: -0.025em;
-}
-#trials-of-tempo-mobile {
-  font-family: var(--font-tempo), sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0;
-}
-#castward { font-family: "SF Pro Rounded", var(--font-inter), sans-serif; }
-#st-detailing {
-  font-family: var(--font-inter), sans-serif;
-  letter-spacing: -0.025em;
-}
-#jipuk {
-  font-family: var(--font-letter), serif;
-  font-size: clamp(19px, 1.65vw, 23px);
-  letter-spacing: 0.025em;
-  font-weight: 400;
-}
-#tethyn {
-  font-family: Arial, Helvetica, sans-serif;
-  letter-spacing: 0.18em;
-  font-weight: 400;
-}
 .project-context {
   color: var(--muted);
   margin-top: 5px;
@@ -500,7 +484,7 @@ details[open] > summary svg { transform: rotate(180deg); }
   align-items: end;
   padding: 13px;
 }
-.clip-toggle > span { min-height: 44px; padding-inline: 10px; }
+.clip-toggle > span { padding-inline: 10px; }
 .preview-frame .enlarge {
   position: absolute;
   bottom: 13px;
